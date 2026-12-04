@@ -1,4 +1,4 @@
-use soundcraft_dsp::offline::{normalize, peak};
+use add_audio_dsp::offline::{normalize, peak};
 
 #[test]
 fn normalize_subnormal_peak_stays_finite() {

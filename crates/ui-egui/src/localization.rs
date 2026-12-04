@@ -2,6 +2,8 @@
 
 #[path = "../locales/pt-BR/mod.rs"]
 mod pt_br;
+#[path = "../locales/ro/mod.rs"]
+mod ro;
 
 use std::cell::Cell;
 
@@ -17,17 +19,20 @@ pub enum Language {
     English,
     #[serde(rename = "pt-BR")]
     PortugueseBrazil,
+    #[serde(rename = "ro")]
+    Romanian,
 }
 
 impl Language {
     /// All supported languages, in the order they are shown in the language menu.
-    pub const ALL: [Self; 2] = [Self::English, Self::PortugueseBrazil];
+    pub const ALL: [Self; 3] = [Self::English, Self::PortugueseBrazil, Self::Romanian];
 
     /// Stable language tag used in preferences and control commands.
     pub const fn id(self) -> &'static str {
         match self {
             Self::English => "en",
             Self::PortugueseBrazil => "pt-BR",
+            Self::Romanian => "ro",
         }
     }
 
@@ -36,6 +41,7 @@ impl Language {
         match self {
             Self::English => "English",
             Self::PortugueseBrazil => "Portuguese (Brazil)",
+            Self::Romanian => "Romanian",
         }
     }
 
@@ -47,7 +53,7 @@ impl Language {
     pub fn localize_decimal(self, number: &str) -> String {
         match self {
             Self::English => number.to_owned(),
-            Self::PortugueseBrazil => number.replace('.', ","),
+            Self::PortugueseBrazil | Self::Romanian => number.replace('.', ","),
         }
     }
 
@@ -56,6 +62,7 @@ impl Language {
         match self {
             Self::English => source,
             Self::PortugueseBrazil => pt_br::translate(source).unwrap_or(source),
+            Self::Romanian => ro::translate(source).unwrap_or(source),
         }
     }
 }
@@ -89,6 +96,7 @@ fn error_text_in(language: Language, message: &str, depth: usize) -> String {
     let templates: &[(&str, &str)] = match language {
         Language::English => &[],
         Language::PortugueseBrazil => pt_br::ERROR_TEMPLATES,
+        Language::Romanian => ro::ERROR_TEMPLATES,
     };
     let mut best: Option<(usize, &str, Vec<(String, String)>)> = None;
     for (template, translation) in templates {
@@ -361,6 +369,8 @@ mod tests {
     fn language_translations_fall_back_to_the_english_source() {
         assert_ne!(Language::PortugueseBrazil.text("Appearance"), "Appearance");
         assert_eq!(Language::PortugueseBrazil.text("A source string with no catalog entry"), "A source string with no catalog entry");
+        assert_ne!(Language::Romanian.text("Appearance"), "Appearance");
+        assert_eq!(Language::Romanian.text("A source string with no catalog entry"), "A source string with no catalog entry");
         assert_eq!(Language::English.text("Appearance"), "Appearance");
     }
 
@@ -400,6 +410,10 @@ mod tests {
         let ratio = error_text("stretch ratio 12.500 is outside 0.1..10");
         assert!(ratio.contains("12,500"), "{ratio}");
         assert_eq!(error_text("some unknown library failure"), "some unknown library failure");
+        let _scope = enter(Language::Romanian);
+        assert_ne!(error_text("select a clip"), "select a clip");
+        let wrapped = error_text("bad parameters for `track.new`: `name` required");
+        assert!(wrapped.contains("`track.new`") && wrapped.contains("`name`"), "{wrapped}");
     }
 
     #[test]
@@ -439,6 +453,9 @@ mod tests {
         let _scope = enter(Language::PortugueseBrazil);
         assert_eq!(format_positional("{:.1} dB", &[Arg::new(&-6.04_f64)]), "-6,0 dB");
         assert_eq!(format_positional("{}", &[Arg::new(&"v1.2")]), "v1.2");
+        let _romanian = enter(Language::Romanian);
+        assert_eq!(format_positional("{:.1} dB", &[Arg::new(&-6.04_f64)]), "-6,0 dB");
+        assert_eq!(format_positional("{}", &[Arg::new(&"v1.2")]), "v1.2");
         let _english = enter(Language::English);
         assert_eq!(format_positional("{:.1}", &[Arg::new(&2.5_f64)]), "2.5");
     }
@@ -460,9 +477,8 @@ mod tests {
         None
     }
 
-    /// Every `"source" => "translation"` pair of the catalog, read from its source file.
-    fn catalog_entries() -> Vec<(String, String)> {
-        let text = include_str!("../locales/pt-BR/mod.rs");
+    /// Every `"source" => "translation"` pair of a catalog, read from its source file.
+    fn catalog_entries(text: &str) -> Vec<(String, String)> {
         let mut lines = text.lines().map(str::trim);
         let mut entries = Vec::new();
         while let Some(line) = lines.next() {
@@ -493,23 +509,57 @@ mod tests {
         found
     }
 
+    /// Each catalog's source file and its lookup function.
+    const CATALOGS: [(&str, &str, fn(&str) -> Option<&'static str>); 2] = [
+        ("pt-BR", include_str!("../locales/pt-BR/mod.rs"), super::pt_br::translate),
+        ("ro", include_str!("../locales/ro/mod.rs"), super::ro::translate),
+    ];
+
     #[test]
     fn catalog_entries_are_parsed_and_unique() {
-        let entries = catalog_entries();
-        assert!(entries.len() > 1000, "parsed only {} catalog entries", entries.len());
-        let mut keys: Vec<&str> = entries.iter().map(|(key, _)| key.as_str()).collect();
-        keys.sort_unstable();
-        let before = keys.len();
-        keys.dedup();
-        assert_eq!(before, keys.len(), "duplicate catalog keys");
+        for (name, text, _) in CATALOGS {
+            let entries = catalog_entries(text);
+            assert!(entries.len() > 1000, "parsed only {} {name} catalog entries", entries.len());
+            let mut keys: Vec<&str> = entries.iter().map(|(key, _)| key.as_str()).collect();
+            keys.sort_unstable();
+            let before = keys.len();
+            keys.dedup();
+            assert_eq!(before, keys.len(), "duplicate {name} catalog keys");
+        }
     }
 
     #[test]
     fn catalog_translations_keep_the_english_placeholders() {
-        for (source, translation) in catalog_entries() {
-            assert_eq!(placeholders(&source), placeholders(&translation), "placeholders differ for {source:?}");
-            assert_eq!(super::pt_br::translate(&source), Some(translation.as_str()), "lookup differs for {source:?}");
+        for (name, text, translate) in CATALOGS {
+            for (source, translation) in catalog_entries(text) {
+                assert_eq!(placeholders(&source), placeholders(&translation), "{name} placeholders differ for {source:?}");
+                assert_eq!(translate(&source), Some(translation.as_str()), "{name} lookup differs for {source:?}");
+            }
         }
+    }
+
+    /// The Romanian catalog is complete by construction: it covers exactly the keys the pt-BR
+    /// reference catalog covers, so every coverage test over pt-BR (menu labels, preferences,
+    /// localized source strings) holds for Romanian too.
+    #[test]
+    fn romanian_catalog_has_the_same_keys_as_portuguese() {
+        let keys = |text| {
+            let mut keys: Vec<String> = catalog_entries(text).into_iter().map(|(key, _)| key).collect();
+            keys.sort_unstable();
+            keys
+        };
+        assert_eq!(keys(CATALOGS[0].1), keys(CATALOGS[1].1));
+    }
+
+    /// Romanian ș/ț take the comma below (U+0218..U+021B), never the cedilla forms, which look
+    /// wrong in Romanian text and render inconsistently across fonts.
+    #[test]
+    fn romanian_uses_comma_below_diacritics() {
+        let cedilla: Vec<&str> = include_str!("../locales/ro/mod.rs")
+            .lines()
+            .filter(|line| line.chars().any(|c| matches!(c, '\u{15E}' | '\u{15F}' | '\u{162}' | '\u{163}')))
+            .collect();
+        assert!(cedilla.is_empty(), "cedilla ş/ţ in the Romanian catalog:\n{}", cedilla.join("\n"));
     }
 
     /// The Strip Silence dialog's action button and the Channel Strip plug-in's short name are
@@ -520,6 +570,9 @@ mod tests {
         let pt = Language::PortugueseBrazil;
         assert_eq!(pt.text("Strip Silence"), "Remover silêncio", "the dialog's action button");
         assert_eq!(pt.text("Strip"), "Canal", "the Channel Strip plug-in's short name keeps its own key");
+        let ro = Language::Romanian;
+        assert_eq!(ro.text("Strip Silence"), "Eliminare liniște", "the dialog's action button");
+        assert_eq!(ro.text("Strip"), "Canal", "the Channel Strip plug-in's short name keeps its own key");
     }
 
     #[test]
@@ -536,7 +589,7 @@ mod tests {
                         for (at, _) in text.match_indices(marker) {
                             let start = at + marker.len() - 1;
                             if let Some((source, _)) = literal(&text[start..])
-                                && super::pt_br::translate(&source).is_none()
+                                && (super::pt_br::translate(&source).is_none() || super::ro::translate(&source).is_none())
                             {
                                 missing.push(format!("{}: {source:?}", path.display()));
                             }
@@ -547,6 +600,6 @@ mod tests {
         }
         let mut missing = Vec::new();
         visit(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"), &mut missing);
-        assert!(missing.is_empty(), "strings without a pt-BR entry:\n{}", missing.join("\n"));
+        assert!(missing.is_empty(), "strings without a catalog entry:\n{}", missing.join("\n"));
     }
 }

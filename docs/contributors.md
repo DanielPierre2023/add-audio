@@ -1,6 +1,6 @@
 # Contributors in the About window
 
-**About ▸ Contributors** credits everyone who contributed to SoundCraft, and **About ▸ Models** credits
+**About ▸ Contributors** credits everyone who contributed to ADD Audio, and **About ▸ Models** credits
 the AI models named in `Co-Authored-By` trailers.
 
 ## Decision
@@ -8,8 +8,9 @@ the AI models named in `Co-Authored-By` trailers.
 - Two files, both **compiled into the binary** by the UI crate's `build.rs` (nothing is read from
   disk or the network at run time; the web build has them too):
   - [`contributors/contributors.json`](../contributors/contributors.json): commit stats per GitHub
-    username. Never hand-edit. Release builds regenerate it for the release commit
-    (`.github/workflows/release.yml`, `credits` job); the copy in the repository is not updated.
+    username. Never hand-edit. Upstream's release builds regenerate it for the release commit
+    (its `release.yml` `credits` job); this fork's `build.yml` does not, so its builds show the
+    committed copy, which is not updated.
   - [`contributors/people.toml`](../contributors/people.toml): the names people chose for
     themselves. **Each contributor adds only their own entry**, in their own PR.
 - Each contributor gets one line: GitHub username (always), display name (opt-in, or their synced
@@ -20,9 +21,9 @@ the AI models named in `Co-Authored-By` trailers.
   first or last commit date. The name toggle cycles **Username → Display name → Real name**; a
   missing name falls back to `@username`. Alphabetical sorting is case-insensitive and ignores the `@`.
 
-## In SoundCraft
+## In ADD Audio
 
-- The About window is `about()` in `crates/ui-egui/src/panels/about.rs` (menu "About SoundCraft", command `window.about`).
+- The About window is `about()` in `crates/ui-egui/src/panels/about.rs` (menu "About ADD Audio", command `window.about`).
 
 ## Credit yourself
 

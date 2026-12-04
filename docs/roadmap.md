@@ -1,4 +1,4 @@
-# SoundCraft roadmap: milestones and what's next
+# ADD Audio roadmap: milestones and what's next
 
 > **Last reviewed:** 2026-11-14 · **Last updated:** 2026-11-18 · **Change:** minor (M6: long takes continue in a new file (#888); previously minor: MIDI input landed, the gate row needs checking on macOS and Windows; strict external-WAV AAF import; previously trivial: 28 built-in processors with the Frequency Shifter; G-05 estimate after Linux/X11 plugin editors; M15: partial pt-BR catalog; readiness estimates unchanged) · **Target:** Avid Pro Tools Ultimate 2026.4.1
 
@@ -18,7 +18,7 @@ Hours are Opus 5.5 agent-hours.
 ## Alpha gate
 
 The core workflows a Pro Tools professional does every day, checked end to end on macOS (the
-main platform). Any **no** keeps SoundCraft **pre-alpha**, and those rows are the alpha checklist.
+main platform). Any **no** keeps ADD Audio **pre-alpha**, and those rows are the alpha checklist.
 
 | Workflow | Works end to end? | Evidence | Hours to pass |
 |---|---|---|---:|

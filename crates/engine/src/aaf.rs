@@ -1,10 +1,10 @@
 //! AAF boundary: the reusable interchange crate constructs the source document, then this module
 //! verifies and decodes media and maps new tracks into the destination as one undoable edit.
 use crate::{EngineError, Result};
+use add_audio_interchange::{Plan, build_session};
+use add_audio_model::{ClipContent, ClipId, Session, SourceAudio, SourceId, TrackId};
+use add_audio_time::MAX_POSITION;
 use serde_json::{Value, json};
-use soundcraft_interchange::{Plan, build_session};
-use soundcraft_model::{ClipContent, ClipId, Session, SourceAudio, SourceId, TrackId};
-use soundcraft_time::MAX_POSITION;
 use std::{
     collections::{HashMap, HashSet},
     path::Path,
@@ -27,7 +27,7 @@ pub fn preview(path: &str, media_dir: &str, composition: Option<&str>) -> Result
         .map(|(index, t)| json!({"index": index, "name": t.name, "channels": t.channels(), "clips": t.clips().len()}))
         .collect();
     Ok(json!({"plan": plan, "name": s.name, "sample_rate": s.sample_rate.hz(), "frame_rate": s.frame_rate.label(),
-        "timecode_start": s.timecode_start, "start_timecode": s.format_position(0, soundcraft_time::TimeFormat::Timecode),
+        "timecode_start": s.timecode_start, "start_timecode": s.format_position(0, add_audio_time::TimeFormat::Timecode),
         "sources": s.sources.len(), "tracks": tracks, "warnings": built.report.warnings}))
 }
 
@@ -106,7 +106,7 @@ pub fn import_into(destination: &Session, params: &Value) -> Result<(Session, Va
         let bytes = crate::io::read_interchange_file(Path::new(&src.path), 512 * 1024 * 1024)?;
         let info = craft_audio::probe(&bytes, Some("wav")).map_err(|e| bad(e.to_string()))?;
         if (info.sample_rate, info.channels, info.frames) != (src.sample_rate, src.channels, src.frames)
-            || soundcraft_model::FileFormat::of(&info) != soundcraft_model::FileFormat::Wav
+            || add_audio_model::FileFormat::of(&info) != add_audio_model::FileFormat::Wav
         {
             return Err(bad(format!("media changed since analysis: {}", src.path)));
         }

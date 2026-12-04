@@ -63,34 +63,34 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as in RFC 2119
 ## This repository
 <!-- craft-agents:end -->
 
-SoundCraft is an open-source, pure-Rust digital audio workstation (Pro Tools-class) for macOS, Windows, Linux, FreeBSD and the web (WASM). The audio callback never blocks, allocates in steady state, or panics.
+ADD Audio is an open-source, pure-Rust digital audio workstation (Pro Tools-class) for macOS, Windows, Linux, FreeBSD and the web (WASM). The audio callback never blocks, allocates in steady state, or panics. It is ADD Individual Solutions Ltd's modified version of storytold/soundcraft (see `NOTICE` and `tools/add-sync/README.md`); CI is `.github/workflows/build.yml`, which runs `cargo xtask ci` on Linux and builds the Windows release.
 
 ### Layout
 Layers, checked by `cargo xtask layers`; nothing below L6 depends on egui, eframe, winit or rfd.
 
 | Layer | Crate | Role |
 |---|---|---|
-| L0 | `soundcraft-time`, `soundcraft-midi`, `soundcraft-video` | Timebases, tempo, grid; Standard MIDI Files; video demux and decoding |
-| L1 | `soundcraft-dsp`, `soundcraft-clap-host`, `soundcraft-vst3-host`, `soundcraft-au-host` | Plugins, offline processing, meters, FFT; CLAP, VST3 and Audio Unit hosts |
-| L2 | `soundcraft-model` | The session document |
-| L3 | `soundcraft-mix`, `soundcraft-interchange` | Mix engine for playback and offline bounce; interchange plans |
-| L4 | `soundcraft-engine`, `soundcraft-playback` | Command registry, undo, editing, import/export; audio device I/O (cpal) |
-| L5 | `soundcraft-automation` | MCP server and control-channel client |
-| L6 | `soundcraft-ui-egui` | The swappable UI |
+| L0 | `add-audio-time`, `add-audio-midi`, `add-audio-video` | Timebases, tempo, grid; Standard MIDI Files; video demux and decoding |
+| L1 | `add-audio-dsp`, `add-audio-clap-host`, `add-audio-vst3-host`, `add-audio-au-host` | Plugins, offline processing, meters, FFT; CLAP, VST3 and Audio Unit hosts |
+| L2 | `add-audio-model` | The session document |
+| L3 | `add-audio-mix`, `add-audio-interchange` | Mix engine for playback and offline bounce; interchange plans |
+| L4 | `add-audio-engine`, `add-audio-playback` | Command registry, undo, editing, import/export; audio device I/O (cpal) |
+| L5 | `add-audio-automation` | MCP server and control-channel client |
+| L6 | `add-audio-ui-egui` | The swappable UI |
 
-- Audio formats, codecs and waveform peaks come from `craft-audio` in `storytold/craft-libs`; `soundcraft_model::FileFormat` maps them onto the session model.
+- Audio formats, codecs and waveform peaks come from `craft-audio` in `storytold/craft-libs`; `add_audio_model::FileFormat` maps them onto the session model.
 - Commands live in `crates/engine/src/cmd/*` (id, label, menu path, shortcut, params doc, `enabled`, `run`), each module with its own `specs()` registered in `crates/engine/src/cmd.rs`; UI-only commands in `crates/ui-egui/src/menus.rs` (`UI_COMMANDS`). Menus, shortcuts, CLI, control channel and MCP dispatch the same ids. Panels act through `engine.execute(id, params)`. Programmatic calls open no dialogs; `ui.menu.invoke` does.
 - Parity: `crates/engine/catalog/menus.txt` lists the reference menu leaves; `cargo xtask parity` writes `docs/parity-checklist.md`; a test enforces a floor that only rises.
-- Headless column ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): the parity report marks a leaf `headless: yes` only when the engine registry implements it (what `soundcraft-cli` and the MCP server load); the UI layer's `parity_with` extras never count. Other leaves take their `no`/`partial` value and `reach:` (`window`, `os`, `engine-gap`) from `HEADLESS` in `crates/engine/src/catalog.rs`, or read `unknown`. When a command lands, drop or narrow its mark; `headless_marks_are_current` fails on one that only hides a `yes`.
-- Progress docs: `ROADMAP.md`, `docs/gaps.md`, `docs/roadmap.md`, `docs/target-app-parity.md` and the per-area `docs/*-parity.md`. Releases: `docs/releasing.md` (push to `release`; `cargo xtask version [set X.Y.Z]`). Control protocol: `docs/control-protocol.md`.
+- Headless column ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): the parity report marks a leaf `headless: yes` only when the engine registry implements it (what `add-audio-cli` and the MCP server load); the UI layer's `parity_with` extras never count. Other leaves take their `no`/`partial` value and `reach:` (`window`, `os`, `engine-gap`) from `HEADLESS` in `crates/engine/src/catalog.rs`, or read `unknown`. When a command lands, drop or narrow its mark; `headless_marks_are_current` fails on one that only hides a `yes`.
+- Progress docs: `ROADMAP.md`, `docs/gaps.md`, `docs/roadmap.md`, `docs/target-app-parity.md` and the per-area `docs/*-parity.md`. Releases: `docs/releasing.md` (a version bump merged to `main` releases through `.github/workflows/build.yml`; `cargo xtask version [set X.Y.Z]`). Control protocol: `docs/control-protocol.md`.
 
 ### Checks
 For the crates you changed: `cargo fmt`, `cargo clippy -p <crate> --all-targets`, `cargo test -p <crate>`. Repository-wide steps when they apply: `cargo xtask assets`, `cargo xtask layers`, `cargo xtask wasm`, `cargo xtask parity`. `cargo xtask ci` runs them together.
 
 ### Paths and conventions
 - `unsafe` is allowed only in `crates/clap-host`, `crates/vst3-host` and `crates/au-host`.
-- Attribution file: [`ATTRIBUTION.md`](ATTRIBUTION.md) (path, author, source, license per asset); `cargo xtask assets` checks it. Icons are drawn in code (`crates/ui-egui/src/icons.rs`); demo audio is synthesised (`crates/engine/src/demo.rs`). The ArtCraft marks in `docs/brand/` are under `docs/brand/LICENSE-brand.txt`.
-- Run: `cargo run --release -p soundcraft -- --demo --control 0` (the control port is printed); drive it with JSON lines (`engine.execute`, `ui.screenshot`; methods in `crates/ui-egui/src/control.rs`). Offscreen render: `cargo run -p soundcraft-ui-egui --example ui_shot -- out.png [script.jsonl]`. Headless: `soundcraft-cli run --demo --cmd '...' --bounce out.wav`; MCP: `soundcraft-cli mcp [--connect PORT]`.
+- Attribution file: [`ATTRIBUTION.md`](ATTRIBUTION.md) (path, author, source, license per asset); `cargo xtask assets` checks it. Icons are drawn in code (`crates/ui-egui/src/icons.rs`); demo audio is synthesised (`crates/engine/src/demo.rs`). The app icon is the ADD brand mark (`assets/app-icon/`, regenerated by `packaging/icons.sh`); the ArtCraft brand files of the original SoundCraft (`docs/brand/`) are not part of ADD Audio.
+- Run: `cargo run --release -p add-audio -- --demo --control 0` (the control port is printed); drive it with JSON lines (`engine.execute`, `ui.screenshot`; methods in `crates/ui-egui/src/control.rs`). Offscreen render: `cargo run -p add-audio-ui-egui --example ui_shot -- out.png [script.jsonl]`. Headless: `add-audio-cli run --demo --cmd '...' --bounce out.wav`; MCP: `add-audio-cli mcp [--connect PORT]`.
 - Interface language: `Setup > Appearance > Language` or the `ui.language` command (English by default); catalogs are checked for placeholder parity and unique keys.
 - Contributor credits: `docs/contributors.md`.
 - `plan/` is an optional gitignored notebook.

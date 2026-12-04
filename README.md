@@ -1,17 +1,8 @@
 <p align="center">
-  <a href="https://getartcraft.com/">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
-      <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
-    </picture>
-  </a>
+  <img src="assets/app-icon/hicolor/256x256/apps/com.addindividualsolutions.add-audio.png" width="128" height="128" alt="ADD Audio icon: the ADD mark with the AUDIO label">
 </p>
 
-<p align="center">
-  <img src="assets/app-icon/hicolor/256x256/apps/ai.storyteller.soundcraft.png" width="128" height="128" alt="SoundCraft icon: a singing bird on a blue tile">
-</p>
-
-<h1 align="center">SoundCraft</h1>
+<h1 align="center">ADD Audio</h1>
 
 <p align="center">
   <b>Recording, editing and mixing audio; an open-source, modern digital audio workstation (DAW), built in pure Rust.</b>
@@ -19,41 +10,43 @@
 
 <p align="center">
   A complete digital audio workstation that runs natively on macOS, Windows, Linux and FreeBSD, and
-  in the browser. Multitrack editing, a full mixer with plugins, sends and automation, MIDI, recording
-  and bouncing, and every action scriptable from the command line or by an AI agent.
+  in the browser. Multitrack editing, a full mixer with plugins, sends and automation, MIDI,
+  recording and bouncing, and every action scriptable from the command line or by an AI agent.<br>
+  <i>ADD Individual Solutions Ltd's version of SoundCraft by the ArtCraft team.</i>
 </p>
 
 <p align="center">
-  <img alt="Rust" src="https://img.shields.io/badge/100%25-Rust-b7410e?style=flat-square&logo=rust">
-  <img alt="egui" src="https://img.shields.io/badge/UI-egui-14a9c4?style=flat-square">
-  <img alt="Platforms" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20FreeBSD%20%C2%B7%20Web-0b7385?style=flat-square">
-  <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square">
-  <img alt="Status: pre-alpha" src="https://img.shields.io/badge/status-pre--alpha-orange?style=flat-square">
+  <img alt="Written in Rust" src="https://img.shields.io/badge/written%20in-Rust-2b47b5?style=flat-square&logo=rust&logoColor=white">
+  <img alt="Runs on macOS, Windows, Linux, FreeBSD and the web" src="https://img.shields.io/badge/runs%20on-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20FreeBSD%20%C2%B7%20Web-3b5bdb?style=flat-square">
+  <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-2b47b5?style=flat-square">
+  <img alt="Agent-drivable over MCP" src="https://img.shields.io/badge/agents-MCP%20%C2%B7%20CLI-3b5bdb?style=flat-square">
   <br>
-  <a href="https://sonarcloud.io/project/overview?id=storytold_soundcraft"><img alt="Scanned by SonarCloud" src="https://img.shields.io/badge/Scanned_by-SonarCloud-4b9fd5?style=flat-square&logo=sonarqubecloud&logoColor=white"></a>
-  <a href="https://coderabbit.ai"><img alt="Reviewed by CodeRabbit" src="https://img.shields.io/coderabbit/prs/github/storytold/soundcraft?style=flat-square&label=Reviewed%20by%20CodeRabbit&logo=coderabbit"></a>
+  <a href="https://github.com/DanielPierre2023/add-audio/actions/workflows/build.yml"><img alt="Build" src="https://github.com/DanielPierre2023/add-audio/actions/workflows/build.yml/badge.svg"></a>
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://github.com/DanielPierre2023/add-audio/releases/latest"><b>Download</b></a> ·
+  <a href="https://github.com/DanielPierre2023/add-audio/issues">Report a problem</a> ·
+  <a href="https://github.com/DanielPierre2023/add-audio">Source</a>
 </p>
 
-<p align="center">
-  <a href="https://getartcraft.com/apps/soundcraft"><b>SoundCraft on getartcraft.com</b></a> ·
-  <a href="https://getartcraft.com/">ArtCraft</a> ·
-  <a href="https://getartcraft.com/apps">All Crafting Apps</a>
-</p>
+> **ADD Audio is ADD Individual Solutions Ltd's modified version of
+> [SoundCraft](https://github.com/storytold/soundcraft)** by the ArtCraft Team, under the same
+> MIT OR Apache-2.0 licence. It renames the product to ADD Audio, uses the ADD brand mark as its
+> icon, removes the ArtCraft brand and community links, adds a complete Romanian interface
+> translation and builds its Windows release with its own workflow. Sessions round-trip between
+> both apps: the `.scraft` session format is unchanged, and track presets saved by either open in
+> the other. ADD Audio is not made or endorsed by the ArtCraft Team. Details are in
+> [NOTICE](NOTICE).
+
+<br>
 
 <p align="center">
-  <img alt="SoundCraft's Edit window with a nine-track session: drums, bass, pad, keys and lead, a reverb aux and a master fader" src="docs/images/edit.png" width="100%">
+  <img alt="ADD Audio's Edit window with a nine-track session: drums, bass, pad, keys and lead, a reverb aux and a master fader" src="docs/images/edit.png" width="100%">
   <br>
-  <sub>The Edit window: tracks, waveforms, MIDI, rulers, markers and the transport, playing the built-in demo song (every sound in it is synthesised by SoundCraft itself).</sub>
+  <sub>The Edit window: tracks, waveforms, MIDI, rulers, markers and the transport, playing the built-in demo song (every sound in it is synthesised by the app itself).
+  <br>The screenshots in this README were taken of SoundCraft, before the rename.</sub>
 </p>
-
-> [!NOTE]
-> **ArtCraft is a community of artists from all walks of life.** Painters, photographers,
-> filmmakers, illustrators, designers, animators, hobbyists, and people who picked up a pencil
-> last week. If you make things, you're one of us. **[Come say hi on Discord](https://discord.gg/artcraft).**
 
 <p align="center">
   <a href="#what-it-does">What it does</a> ·
@@ -62,13 +55,13 @@
   <a href="#how-its-built">How it's built</a> ·
   <a href="#status-and-roadmap">Status</a> ·
   <a href="#downloads">Downloads</a> ·
-  <a href="#the-crafting-apps">The Crafting Apps</a> ·
+  <a href="#help-and-feedback">Help and feedback</a> ·
   <a href="#license-and-credits">License</a>
 </p>
 
 ## What it does
 
-SoundCraft follows the workflow audio engineers already know: an **Edit window** for arranging and
+ADD Audio follows the workflow audio engineers already know: an **Edit window** for arranging and
 editing, a **Mix window** for balancing, edit modes, tools, playlists, memory locations, AudioSuite
 processing and the rest. If you've spent years in that workflow, your hands should already know
 where things are.
@@ -84,27 +77,19 @@ where things are.
   </tr>
   <tr>
     <td width="50%"><img alt="Volume automation drawn on the Pad track, with the Memory Locations and Big Counter windows open" src="docs/images/automation.png"></td>
-    <td width="50%"><img alt="The SoundCraft app icon: a singing nightingale on a teal field" src="assets/app-icon/soundcraft-1024.png" width="70%"></td>
+    <td width="50%"><img alt="The Video window showing a colour-bar test movie with a timecode burn-in, above a Video track with thumbnails in the Edit window" src="docs/images/video.png"></td>
   </tr>
   <tr>
     <td><b>Automation and markers.</b> Breakpoint automation for volume, pan, mute, sends and every plugin parameter, written live in Write, Touch and Latch, plus memory locations and a big counter.</td>
-    <td><b>Everywhere.</b> Signed builds for macOS (universal), Windows (x64 and ARM64), Linux (AppImage, deb, rpm, Flatpak, Arch), FreeBSD, and a WebAssembly build that runs in the browser.</td>
-  </tr>
-  <tr>
-    <td width="50%"><img alt="The Video window showing a colour-bar test movie with a timecode burn-in, above a Video track with thumbnails in the Edit window" src="docs/images/video.png"></td>
-    <td width="50%"><img alt="The Renderer window showing a 7.1.4 speaker layout with two object tracks, beside the Mix window with surround panners and Object/Bed buttons" src="docs/images/surround.png"></td>
-  </tr>
-  <tr>
     <td><b>Video.</b> A picture track with thumbnails and a Video window that follows the playhead, decoding H.264, ProRes and Motion JPEG in pure Rust, with timecode burn-in and sync offset.</td>
-    <td><b>Surround and immersive.</b> Main and bus formats from stereo to 9.1.6 and Ambisonics, a surround panner with divergence and height, object/bed routing and a Renderer window with live speaker levels.</td>
   </tr>
   <tr>
+    <td width="50%"><img alt="The Renderer window showing a 7.1.4 speaker layout with two object tracks, beside the Mix window with surround panners and Object/Bed buttons" src="docs/images/surround.png"></td>
     <td width="50%"><img alt="The Score Editor showing the lead melody in standard notation on a treble and bass staff" src="docs/images/score.png"></td>
-    <td></td>
   </tr>
   <tr>
-    <td><b>Notation.</b> A Score Editor for MIDI tracks, MusicXML export for Sibelius and other notation programs, and printable engraved scores.</td>
-    <td><b>Your plugins too.</b> CLAP, VST3 and Audio Units, with their own editors, their state saved in the session, and every instance created off the audio thread.</td>
+    <td><b>Surround and immersive.</b> Main and bus formats from stereo to 9.1.6 and Ambisonics, a surround panner with divergence and height, object/bed routing and a Renderer window with live speaker levels.</td>
+    <td><b>Notation.</b> A Score Editor for MIDI tracks, MusicXML export for notation programs, and printable engraved scores. And your plugins too: CLAP, VST3 and Audio Units, with their own editors, their state saved in the session, and every instance created off the audio thread.</td>
   </tr>
 </table>
 
@@ -147,13 +132,13 @@ where things are.
 
 ## Getting started
 
-Download a build from the [releases page](https://github.com/storytold/soundcraft/releases), or build
+Download a build from the [releases page](https://github.com/DanielPierre2023/add-audio/releases), or build
 from source with Rust 1.95 or later:
 
 ```sh
-git clone https://github.com/storytold/soundcraft
-cd soundcraft
-cargo run --release -p soundcraft -- --demo     # opens the demo song
+git clone https://github.com/DanielPierre2023/add-audio
+cd add-audio
+cargo run --release -p add-audio -- --demo     # opens the demo song
 ```
 
 Linux needs the ALSA headers (`libasound2-dev` on Debian/Ubuntu, `alsa-lib-devel` on Fedora).
@@ -161,13 +146,14 @@ Linux needs the ALSA headers (`libasound2-dev` on Debian/Ubuntu, `alsa-lib-devel
 The web build:
 
 ```sh
-cd apps/soundcraft-web && trunk serve --release   # then open http://127.0.0.1:8080
+cd apps/add-audio-web && trunk serve --release   # then open http://127.0.0.1:8080
 ```
 
 Useful shortcuts: <kbd>Space</kbd> play/stop, <kbd>⌘</kbd><kbd>=</kbd> Mix/Edit,
 <kbd>F1</kbd>–<kbd>F4</kbd> edit modes, <kbd>F5</kbd>–<kbd>F10</kbd> tools, <kbd>⌘</kbd><kbd>E</kbd>
 separate, <kbd>⌘</kbd><kbd>D</kbd> duplicate, <kbd>Enter</kbd> new marker, <kbd>⌘</kbd><kbd>⇧</kbd><kbd>N</kbd>
-new tracks. **Setup › Keyboard Shortcuts** lists them all.
+new tracks. **Setup › Keyboard Shortcuts** lists them all. The interface language (English,
+Brazilian Portuguese or Romanian) is **Setup › Appearance › Language**.
 
 In **New Tracks**, each row has its own count, format, type, Samples/Ticks timebase and name.
 Use **+** to add a row below or **−** to remove it; **Create** makes all rows in order, with one
@@ -191,25 +177,25 @@ device, and there is no MIDI input on FreeBSD or the web. The guide is
 
 ### Logs
 
-The desktop app writes its `log` records to standard error and to `logs/soundcraft.log` in the
-settings directory, beside `ui.json`, `Autosave/` and `Presets/` (Linux `~/.config/soundcraft/logs/`,
-or `$XDG_CONFIG_HOME/soundcraft/logs/`; macOS `~/Library/Application Support/SoundCraft/logs/`;
-Windows `%APPDATA%\SoundCraft\logs\`). A start from a desktop menu or the Dock has no terminal, so
+The desktop app writes its `log` records to standard error and to `logs/add-audio.log` in the
+settings directory, beside `ui.json`, `Autosave/` and `Presets/` (Linux `~/.config/add-audio/logs/`,
+or `$XDG_CONFIG_HOME/add-audio/logs/`; macOS `~/Library/Application Support/ADD Audio/logs/`;
+Windows `%APPDATA%\ADD Audio\logs\`). A start from a desktop menu or the Dock has no terminal, so
 this file is what to attach to a bug report: the engine's panic report, audio devices that failed to
 open or broke, plugins that refused their stored state, CLAP plugins' own messages and files that
-failed to open land there. Each launch moves the previous log to `soundcraft.1.log` (and that one to
-`soundcraft.2.log`), so the log of a run that crashed survives the next start. The file stops
-growing at 16 MiB. `--version` writes no file, and runs with `SOUNDCRAFT_NO_PREFS` log to standard
+failed to open land there. Each launch moves the previous log to `add-audio.1.log` (and that one to
+`add-audio.2.log`), so the log of a run that crashed survives the next start. The file stops
+growing at 16 MiB. `--version` writes no file, and runs with `ADD_AUDIO_NO_PREFS` log to standard
 error only.
 
 | Variable | Effect |
 |---|---|
-| `RUST_LOG` | Log levels for standard error and the log file. Default: `info` for SoundCraft's own crates, `warn` for everything else. env_logger-style directives replace that, e.g. `RUST_LOG=debug`, `RUST_LOG=warn,soundcraft_mix=trace` or `RUST_LOG=info,wgpu_core=warn`; a directive ending in `*` covers every target starting with it (`soundcraft*=debug`). |
-| `SOUNDCRAFT_NO_PREFS` | `1`: no preferences read or written and no log file (agents' test runs). |
+| `RUST_LOG` | Log levels for standard error and the log file. Default: `info` for ADD Audio's own crates, `warn` for everything else. env_logger-style directives replace that, e.g. `RUST_LOG=debug`, `RUST_LOG=warn,add_audio_mix=trace` or `RUST_LOG=info,wgpu_core=warn`; a directive ending in `*` covers every target starting with it (`add_audio*=debug`). |
+| `ADD_AUDIO_NO_PREFS` | `1`: no preferences read or written and no log file (agents' test runs). |
 
 The realtime audio thread never writes a record itself: the logger keeps the first one it logs
 (without waiting or allocating), counts the rest, and the UI thread writes them. The logger is
-`apps/soundcraft/src/logging.rs`. The web app logs to the browser console instead.
+`apps/add-audio/src/logging.rs`. The web app logs to the browser console instead.
 
 ## For agents and scripts
 
@@ -220,93 +206,101 @@ are reachable from the menus, the keyboard, the command line, a JSON control cha
 
 ```sh
 # Headless: load the demo, turn the kick down, add an EQ, bounce.
-soundcraft-cli run --demo \
+add-audio-cli run --demo \
   --cmd 'mix.volume={"track":"Kick","db":-6}' \
   --cmd 'mix.insert={"track":"Bass","plugin":"eq_7band"}' \
   --bounce mix.wav
 
 # Drive the running app.
-soundcraft --demo --control 7801 &
-soundcraft-cli app --port 7801 transport.play
-soundcraft-cli app --port 7801 ui.screenshot '{"path":"shot.png"}'
+add-audio --demo --control 7801 &
+add-audio-cli app --port 7801 transport.play
+add-audio-cli app --port 7801 ui.screenshot '{"path":"shot.png"}'
 
 # Give Claude a DAW.
-claude mcp add soundcraft -- soundcraft-cli mcp --demo
+claude mcp add add-audio -- add-audio-cli mcp --demo
 
 # Or keep the agent to some folders (reads and writes are separate roots).
-soundcraft-cli mcp --automation-read-root DIR --automation-write-root DIR
+add-audio-cli mcp --automation-read-root DIR --automation-write-root DIR
 ```
 
 See [`docs/cli.md`](docs/cli.md) for the command-line tool (subcommands, exit codes, environment
 variables, man pages and completions), [`docs/control-protocol.md`](docs/control-protocol.md) and
-[`docs/mcp.md`](docs/mcp.md). `soundcraft-cli commands` lists every command (`--json` for each
+[`docs/mcp.md`](docs/mcp.md). `add-audio-cli commands` lists every command (`--json` for each
 one's parameters and details, as JSON).
 
-Open **SoundCraft › Session Audio Health** to check loaded audio availability, sample-rate
+Open **ADD Audio › Session Audio Health** to check loaded audio availability, sample-rate
 mismatches and clip source bounds across all playlists, including alternate takes. The report
 offers a refresh button and suggests how to resolve each issue. Scripts can obtain the same JSON
-report with `soundcraft-cli run --demo --cmd 'session.audio_health={}'`. This checks loaded media,
+report with `add-audio-cli run --demo --cmd 'session.audio_health={}'`. This checks loaded media,
 not files on disk, signal levels, plugins or routing.
 
 ## How it's built
 
-SoundCraft is a Cargo workspace of small crates with strict layering: nothing below the UI knows
+ADD Audio is a Cargo workspace of small crates with strict layering: nothing below the UI knows
 about egui, so the interface could be swapped for another one.
 
 | Crate | What it does |
 |---|---|
-| `soundcraft-time` | Compatibility re-export of `craft-time`'s SoundCraft sample-index API |
-| `soundcraft-midi` | Standard MIDI Files and MIDI operations |
-| `soundcraft-dsp` | Plugins, offline processing, meters, loudness, FFT |
-| `soundcraft-model` | Compatibility re-export of `craft-scraft-format`'s schema, validation and JSON API |
-| `soundcraft-mix` | The mix engine (realtime and offline share it) |
-| `soundcraft-engine` | Commands, undo, editing, import/export, bounce |
-| `soundcraft-playback` | Audio devices (CoreAudio, WASAPI, ALSA, WebAudio), MIDI input devices and recording |
-| `soundcraft-automation` | MCP server and control-channel client |
-| `soundcraft-ui-egui` | The user interface |
+| `add-audio-time` | Compatibility re-export of `craft-time`'s sample-index API |
+| `add-audio-midi` | Standard MIDI Files and MIDI operations |
+| `add-audio-dsp` | Plugins, offline processing, meters, loudness, FFT |
+| `add-audio-model` | Compatibility re-export of `craft-scraft-format`'s schema, validation and JSON API |
+| `add-audio-mix` | The mix engine (realtime and offline share it) |
+| `add-audio-engine` | Commands, undo, editing, import/export, bounce |
+| `add-audio-playback` | Audio devices (CoreAudio, WASAPI, ALSA, WebAudio), MIDI input devices and recording |
+| `add-audio-automation` | MCP server and control-channel client |
+| `add-audio-ui-egui` | The user interface |
 
 The code never panics on bad input: errors are values, and a malformed file or a bad agent call
 produces a message, never a crash. `cargo xtask ci` runs formatting, clippy, the tests, the asset
-and layering checks and the WebAssembly build.
+and layering checks and the WebAssembly build. Contributor and agent instructions:
+[AGENTS.md](AGENTS.md).
 
 ## Status and roadmap
 
-SoundCraft is **pre-alpha**: it covers 94 % of the incumbent's menu items (measured), about 70 % of
+ADD Audio is **pre-alpha**: it covers 94 % of the incumbent's menu items (measured), about 70 % of
 its features by presence, and is roughly 40 % of the way to replacing it for real work: record,
 edit, mix and bounce work end to end, but choosing an audio interface and buffer size,
 recording MIDI from a controller and session interchange (AAF/OMF) are still missing, and those
 are the alpha checklist.
 
-**Translations:** the Brazilian Portuguese (`pt-BR`) catalog is **100 % complete** for every fixed
-UI string found in the current source — menus, dialogs and buttons, tooltips (including those
-localized inside buttons and toggles), accessibility names, the Edit-window status bar, the
-remove-session question, formatted messages, engine error templates and engine error text at display
-time. All these entries are covered by a test, placeholders match, keys are unique, and the
-`pt-BR` catalog is chosen automatically when `ui.language` is `pt-BR` (or "Portuguese (Brazil)")
-under `Setup › Appearance`. Engine errors keep their run-time values and a decimal comma in
-`pt-BR`. The remaining localization work is a native-speaker (human) review of wording plus CJK /
-Devanagari / Arabic font fallbacks and RTL layout — not new UI translation. The status, the stage
+**Translations:** the interface ships in English, Brazilian Portuguese (`pt-BR`) and Romanian
+(`ro`). Both catalogs are **100 % complete** for every fixed UI string found in the current
+source — menus, dialogs and buttons, tooltips (including those localized inside buttons and
+toggles), accessibility names, the Edit-window status bar, the remove-session question, formatted
+messages, engine error templates and engine error text at display time. All these entries are
+covered by tests (placeholders match, keys are unique, and the Romanian catalog covers exactly the
+keys the pt-BR one does), and a catalog is chosen with `ui.language` (`pt-BR`, `ro`) or under
+**Setup › Appearance**. Engine errors keep their run-time values and a decimal comma in both. The
+remaining localization work is a native-speaker (human) review of wording plus CJK / Devanagari /
+Arabic font fallbacks and RTL layout — not new UI translation. The status, the stage
 and our effort estimates are in [`ROADMAP.md`](ROADMAP.md); the full assessment is in
 [`docs/target-app-parity.md`](docs/target-app-parity.md), the ranked list of what's missing in
 [`docs/gaps.md`](docs/gaps.md), and the menu-by-menu comparison in
-[`docs/parity-checklist.md`](docs/parity-checklist.md). Bug reports and wish lists are
-very welcome, in the issues or on Discord.
+[`docs/parity-checklist.md`](docs/parity-checklist.md). Bug reports and wish lists are very
+welcome, in the [issues](https://github.com/DanielPierre2023/add-audio/issues).
 
 ## Downloads
 
-**Download SoundCraft** from GitHub: the [latest release](https://github.com/storytold/soundcraft/releases/latest) has every build listed below, and [all releases](https://github.com/storytold/soundcraft/releases) have earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
+Each new version merged to `main` is published as a [GitHub release](https://github.com/DanielPierre2023/add-audio/releases/latest) for Windows ([all releases](https://github.com/DanielPierre2023/add-audio/releases)):
 
-### Windows
-
-| Build | Installer | Portable |
+| Windows | Installer | Portable |
 |---|---|---|
-| x64 (64-bit Intel/AMD) | `soundcraft-<ver>-windows-x64.msi` | `soundcraft-<ver>-windows-x64-portable.zip` |
-| arm64 (Snapdragon and other ARM PCs) | `soundcraft-<ver>-windows-arm64.msi` | `soundcraft-<ver>-windows-arm64-portable.zip` |
+| x64 (64-bit Intel/AMD) | `add-audio-<ver>-windows-x64.msi` | `add-audio-<ver>-windows-x64-portable.zip` |
 
-For 32-bit Windows, [SoundCraft v0.18.0](https://github.com/storytold/soundcraft/releases/tag/v0.18.0)
-was the last release with both an x86 MSI and portable ZIP.
+Each release lists `SHA256SUMS.txt`, the SHA-256 checksums of both files. The files are not
+code-signed yet, so Windows SmartScreen warns on first launch: choose **More info**, then **Run
+anyway**. ADD Launcher and the in-app updater check every download against `SHA256SUMS.txt`.
 
-Installers and executables are code-signed.
+The installer is one dual-scope package. By default it installs for your account only, into
+`%LOCALAPPDATA%\Programs\ADD\ADD Audio`, and needs no administrator rights; choosing
+"Everyone on this computer" on the first page installs into `C:\Program Files\ADD\ADD Audio`
+and asks for an administrator. Install only one copy: a copy for another scope is refused, so
+uninstall first to change who ADD Audio is installed for. The portable zip runs from any folder
+and keeps its settings beside `add-audio.exe`.
+
+ADD Audio's releases are built for Windows x64 only. The source still builds for macOS, Linux,
+FreeBSD and the web: see [Getting started](#getting-started).
 
 **If the app doesn't open on Windows:** the desktop app initializes only DirectX 12 by default.
 Letting wgpu also create an OpenGL instance can crash some graphics drivers (AMD's
@@ -316,7 +310,7 @@ PowerShell, from the folder containing the executable:
 
 ```powershell
 $env:WGPU_BACKEND = "vulkan"
-& .\soundcraft.exe
+& .\add-audio.exe
 Remove-Item Env:WGPU_BACKEND                     # restore the default for later launches
 ```
 
@@ -327,128 +321,32 @@ DirectX 12 shaders are compiled with FXC, which is part of Windows, so no `dxcom
 `dxil.dll` is needed ("Parent device is lost" at start, #185). `$env:WGPU_DX12_COMPILER = "dxc"`
 (or `"auto"`) selects wgpu's DXC handling again for troubleshooting.
 
-### macOS
+## Help and feedback
 
-| Build | File | Notes |
-|---|---|---|
-| App, universal (Apple silicon + Intel) | `soundcraft-<ver>-macos-universal.dmg` | Signed and notarized |
-| Command-line tool, universal | `soundcraft-cli-<ver>-macos-universal.zip` | Signed and notarized |
-
-### Linux
-
-| Format | x86_64 | aarch64 (ARM64) | Notes |
-|---|---|---|---|
-| AppImage | `soundcraft-<ver>-linux-x86_64.AppImage` | `soundcraft-<ver>-linux-aarch64.AppImage` | Runs anywhere; updates itself with [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) (`.zsync` files) |
-| Flatpak | `soundcraft-<ver>-linux-x86_64.flatpak` | `soundcraft-<ver>-linux-aarch64.flatpak` | Sandboxed; `flatpak install --user <file>` |
-| Debian/Ubuntu | `soundcraft-<ver>-linux-x86_64.deb` | `soundcraft-<ver>-linux-aarch64.deb` | |
-| Fedora/RHEL/openSUSE | `soundcraft-<ver>-linux-x86_64.rpm` | `soundcraft-<ver>-linux-aarch64.rpm` | |
-| Arch Linux | `soundcraft-<ver>-linux-x86_64.pkg.tar.zst` | `soundcraft-<ver>-linux-aarch64.pkg.tar.zst` | |
-| Tarball | `soundcraft-<ver>-linux-x86_64.tar.gz` | `soundcraft-<ver>-linux-aarch64.tar.gz` | Unpack anywhere |
-
-RISC-V (riscv64) packages are `soundcraft-<ver>-linux-riscv64.deb`,
-`soundcraft-<ver>-linux-riscv64.rpm`, and `soundcraft-<ver>-linux-riscv64.tar.gz`
-(glibc 2.39+, e.g. Ubuntu 24.04).
-
-### FreeBSD
-
-| Build | File |
-|---|---|
-| x86_64 | `soundcraft-<ver>-freebsd-x86_64.tar.gz` |
-| aarch64 (ARM64) | `soundcraft-<ver>-freebsd-aarch64.tar.gz` |
-
-### Web (WebAssembly)
-
-| Build | File | Notes |
-|---|---|---|
-| Static site | `soundcraft-web-<ver>.zip` | Runs in a modern browser; host it on any static server |
-
-### Nightly (ArtCraft Launcher only)
-
-A separate build channel, `nightly-v1`, ships untested previews of main. It is a different app
-with a different identity, installed and updated by ArtCraft Launcher:
-
-| | |
-|---|---|
-| Package, macOS bundle and Linux identity | `ai.storyteller.soundcraft.nightly` |
-| Window app id and Windows taskbar id | `ai.storyteller.soundcraft.nightly-v1` |
-| Data (settings, autosaves, presets, logs) | the Launcher's `profiles/soundcraft` folder, never the stable one |
-| Launch | `soundcraft --launch-profile nightly-v1 --profile-root <dir> -- <files>` |
-| Version | `soundcraft --version` → `SoundCraft <x.y.z>-nightly.<date>.<run>.<attempt>.g<sha12> (nightly-v1)` |
-
-It carries no updater, control server or file associations, and it refuses to start without its
-profile. Build artifacts are `soundcraft-<ver>-{windows-x86_64-nightly.zip,linux-x86_64-nightly.tar.gz,macos-aarch64-nightly.zip}`,
-made by `packaging/windows/nightly.ps1`, `packaging/linux/nightly.sh` and `packaging/macos/nightly.sh`;
-see `docs/nightly-release-preparation.md`. Nothing is enabled yet.
-
-## The Crafting Apps
-
-SoundCraft is one of the **Crafting Apps**: free, open-source creative tools from the
-[ArtCraft](https://getartcraft.com/) team, each written from scratch in Rust and each able to
-stand on its own.
-
-| | App | What it's for | Code | Learn more |
-|:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | Image editing: layers, masks, type and real PSD files | [GitHub](https://github.com/storytold/photocraft) | [Website](https://getartcraft.com/apps/photocraft) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | Vector illustration | [GitHub](https://github.com/storytold/vectorcraft) | [Website](https://getartcraft.com/apps/vectorcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | Video editing, color and sound | [GitHub](https://github.com/storytold/filmcraft) | [Website](https://getartcraft.com/apps/filmcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | Photo library and raw development | [GitHub](https://github.com/storytold/lightcraft) | [Website](https://getartcraft.com/apps/lightcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | Reading, organizing and protecting PDFs | [GitHub](https://github.com/storytold/pdfcraft) | [Website](https://getartcraft.com/apps/pdfcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | Motion graphics and visual effects | [GitHub](https://github.com/storytold/effectcraft) | [Website](https://getartcraft.com/apps/effectcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | Page layout and publishing | [GitHub](https://github.com/storytold/designcraft) | [Website](https://getartcraft.com/apps/designcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/figcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.figcraft.png" alt="" width="32" height="32"> | **FigCraft** | Interface design and prototyping | [GitHub](https://github.com/storytold/figcraft) | [Website](https://getartcraft.com/apps/figcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.wordcraft.png" alt="" width="32" height="32"> | **WordCraft** | Word processing and documents | [GitHub](https://github.com/storytold/wordcraft) | [Website](https://getartcraft.com/apps/wordcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/soundcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.soundcraft.png" alt="" width="32" height="32"> | **SoundCraft** | Audio recording and editing | [GitHub](https://github.com/storytold/soundcraft) | [Website](https://getartcraft.com/apps/soundcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.deckcraft.png" alt="" width="32" height="32"> | **DeckCraft** | Presentations and slide decks | [GitHub](https://github.com/storytold/deckcraft) | [Website](https://getartcraft.com/apps/deckcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/cadcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.cadcraft.png" alt="" width="32" height="32"> | **CADCraft** | Computer-aided design | [GitHub](https://github.com/storytold/cadcraft) | [Website](https://getartcraft.com/apps/cadcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.gridcraft.png" alt="" width="32" height="32"> | **GridCraft** | Spreadsheets and data | [GitHub](https://github.com/storytold/gridcraft) | [Website](https://getartcraft.com/apps/gridcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/texturecraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.texturecraft.png" alt="" width="32" height="32"> | **TextureCraft** | 3D texture painting | [GitHub](https://github.com/storytold/texturecraft) | [Website](https://getartcraft.com/apps/texturecraft) |
-| <img src="https://raw.githubusercontent.com/storytold/craft-anything/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.craft-anything.png" alt="" width="32" height="32"> | **Craft Anything** | See how any software works, then build your own | [GitHub](https://github.com/storytold/craft-anything) | [Website](https://getartcraft.com/apps/craft-anything) |
-| <img src="https://raw.githubusercontent.com/tangency-labs/solidcraft/main/assets/icons/app/linux/exports/hicolor/64x64/apps/io.tangencylabs.solidcraft.png" alt="" width="32" height="32"> | **SolidCraft** | Parametric 3D CAD by Tangency Labs (community app) | [GitHub](https://github.com/tangency-labs/solidcraft) | |
-
-And [**ArtCraft**](https://getartcraft.com/) itself, our AI image and video studio for artists who want real control.
-
-<br>
-
-<p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
-</p>
-
-<h3 align="center">Come make things with us</h3>
-
-<p align="center">
-  Our Discord is where artists of every kind hang out: people who paint, shoot, draw, cut film,
-  set type, and people still figuring out what they like to make. Share what you're working on,
-  ask for help, tell us what's broken, or tell us what you wish these tools could do.
-  Whatever your medium and however long you've been at it, you're welcome here.
-</p>
-
-<p align="center">
-  <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
-  <a href="https://getartcraft.com/">getartcraft.com</a> ·
-  <a href="https://getartcraft.com/apps">The Crafting Apps</a> ·
-  <a href="https://getartcraft.com/apps/soundcraft">SoundCraft</a>
-</p>
+- **Report a problem or ask for a feature:** [github.com/DanielPierre2023/add-audio/issues](https://github.com/DanielPierre2023/add-audio/issues). The About window's "Report a problem" link opens the same page.
+- **Source:** [github.com/DanielPierre2023/add-audio](https://github.com/DanielPierre2023/add-audio)
+- **Upstream:** [storytold/soundcraft](https://github.com/storytold/soundcraft), the project ADD Audio is based on.
 
 ## License and credits
 
-SoundCraft is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-Copyright (c) 2026 ArtCraft Team and the SoundCraft contributors. Required notices are in [NOTICE](NOTICE).
+ADD Audio is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+Copyright (c) 2026 ArtCraft Team and the SoundCraft contributors; modifications Copyright (c) 2026
+ADD Individual Solutions Ltd. Required notices are in [NOTICE](NOTICE).
 
 Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
 with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md).
 
-Every icon in the interface is drawn in code, the app icon is original, and the demo song and the
-screenshots' audio are synthesised by SoundCraft itself, so there are no samples or artwork from
-anyone else in this repository.
+Every icon in the interface is drawn in code, and the demo song and the screenshots' audio are
+synthesised by the app itself, so there are no samples or artwork from anyone else in this
+repository.
 
-The ArtCraft name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of the
-ArtCraft Team and are not covered by this license. They may be used only unmodified, and only as
-part of this repository and SoundCraft, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
-Forks and modified versions must remove them.
+The ADD name and the ADD mark (the app icon, [`assets/app-icon/`](assets/app-icon/README.md)) are
+ADD Individual Solutions Ltd's. The ArtCraft name and logos of the original SoundCraft are not
+part of ADD Audio.
+
+<br>
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
-  <sub>Made by the <a href="https://getartcraft.com/">ArtCraft</a> team and community.</sub>
+  <img alt="" src="assets/app-icon/hicolor/32x32/apps/com.addindividualsolutions.add-audio.png" width="28"><br>
+  <sub>Made by ADD Individual Solutions Ltd, based on <a href="https://github.com/storytold/soundcraft">SoundCraft</a> by the ArtCraft team and community.</sub>
 </p>
-
-Tracks and Groups, Clips, MIDI Editor, Memory Locations, and Undo History use movable panels. Edit and Mix retain separate arrangements; Clips and MIDI Editor belong to Edit. Transport, plug-in, and specialist utility windows retain their existing hosts. Drag a panel header to a target edge or another header. Its context menu offers Float Panel, Move Panel to Group, and Close Panel; the tab group's menu adds Float Tab Group and Close Tab Group. Existing panel toggles reopen panels at their saved location; Reset Panel Layout restores the app layout. Floating panels remain inside the current app window.

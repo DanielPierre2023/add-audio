@@ -3,10 +3,10 @@
 //! returned early (no hover position) before the menu was drawn. A right-click on a clip of the
 //! edit selection acts on the whole selection (#1191).
 
+use add_audio_ui_egui::{Services, SoundApp};
 use egui::{Event, Modifiers, PointerButton, pos2, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
-use soundcraft_ui_egui::{Services, SoundApp};
 
 /// One UI frame, with queued synthetic pointer input applied first (as the control channel does).
 fn step(h: &mut Harness<'_, SoundApp>) {
@@ -35,10 +35,10 @@ fn kick_clip_count(h: &Harness<'_, SoundApp>) -> usize {
 }
 
 fn demo() -> Harness<'static, SoundApp> {
-    let engine = soundcraft_engine::demo::demo_engine();
+    let engine = add_audio_engine::demo::demo_engine();
     let app = SoundApp::new(engine, None, Services::default());
     let mut h = Harness::builder()
-        .with_context_setup(soundcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_audio_ui_egui::framework::install_headless)
         .with_size(vec2(1600.0, 1000.0))
         .with_pixels_per_point(2.0)
         .build_ui_state(

@@ -2,8 +2,8 @@
 use super::{CommandSpec, bad, bool_or};
 
 use crate::{Engine, Result, cmd};
+use add_audio_model::{ClipId, SourceId};
 use serde_json::{Value, json};
-use soundcraft_model::{ClipId, SourceId};
 use std::collections::BTreeSet;
 
 const CLEAR: &str = "clip.clear";
@@ -66,8 +66,8 @@ fn clear(e: &mut Engine, p: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use add_audio_model::FileFormat;
     use craft_audio::AudioBuffer;
-    use soundcraft_model::FileFormat;
 
     fn kick(e: &Engine) -> (SourceId, Vec<ClipId>) {
         let s = e.session();

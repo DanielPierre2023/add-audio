@@ -3,11 +3,11 @@
 #[path = "../../../clap-host/tests/common/mod.rs"]
 mod common;
 
+use add_audio_engine::Engine;
+use add_audio_model::{ChannelFormat, Insert, TrackKind, b64};
+use add_audio_playback::Player;
+use add_audio_ui_egui::{Services, SoundApp};
 use serde_json::{Value, json};
-use soundcraft_engine::Engine;
-use soundcraft_model::{ChannelFormat, Insert, TrackKind, b64};
-use soundcraft_playback::Player;
-use soundcraft_ui_egui::{Services, SoundApp};
 
 #[test]
 fn track_preset_captures_live_plugin_state_before_serializing() {
@@ -33,4 +33,21 @@ fn track_preset_captures_live_plugin_state_before_serializing() {
     let preset: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     std::fs::remove_file(path).unwrap();
     assert_eq!(preset["mixer"]["inserts"][0]["state"], b64::encode(&live), "the preset must contain the current hosted state");
+}
+
+/// A preset upstream SoundCraft saved carries its format marker; it still loads here.
+#[test]
+fn track_preset_with_the_upstream_format_marker_loads() {
+    common::fixture_dir();
+    let mut engine = Engine::default();
+    let track = engine.session_mut().add_track(TrackKind::Audio, ChannelFormat::Mono, Some("Vox"));
+    let mut app = SoundApp::new(engine, None, Services::default());
+    let path = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("track-preset-upstream-{}.json", std::process::id()));
+    app.run("track.save_preset", json!({"track": track.0, "path": path.to_string_lossy()})).unwrap();
+    let mut preset: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    preset["format"] = json!("soundcraft-track-preset");
+    std::fs::write(&path, serde_json::to_vec(&preset).unwrap()).unwrap();
+    let loaded = app.run("track.load_preset", json!({"path": path.to_string_lossy(), "tracks": [track.0]}));
+    std::fs::remove_file(path).unwrap();
+    loaded.unwrap();
 }

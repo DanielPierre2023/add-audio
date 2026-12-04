@@ -2,10 +2,10 @@
 
 use crate::SoundApp;
 use crate::theme::{Tokens, bold, regular};
+use add_audio_model::{ClipContent, ClipId, Tool};
+use add_audio_time::TICKS_PER_QUARTER;
 use egui::{Align2, Color32, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::json;
-use soundcraft_model::{ClipContent, ClipId, Tool};
-use soundcraft_time::TICKS_PER_QUARTER;
 
 const KEY_W: f32 = 48.0;
 const ROW_H: f32 = 9.0;
@@ -72,7 +72,7 @@ fn is_black(p: i32) -> bool {
 /// The piano roll's geometry: where it is drawn and how ticks and pitches map onto it.
 #[derive(Clone, Copy)]
 struct Roll<'a> {
-    sequence: &'a soundcraft_midi::Sequence,
+    sequence: &'a add_audio_midi::Sequence,
     roll: Rect,
     keys: Rect,
     vel: Rect,
@@ -208,7 +208,7 @@ fn empty_state(app: &mut SoundApp, ui: &mut Ui, full: Rect, header: Rect) {
 /// The grid step in ticks, from the Edit window's grid value.
 fn grid_ticks_of(app: &SoundApp) -> i64 {
     match app.engine.session().edit.grid {
-        soundcraft_time::GridValue::Note { value, dotted, triplet } => {
+        add_audio_time::GridValue::Note { value, dotted, triplet } => {
             let mut g = value.ticks();
             if dotted {
                 g = g * 3 / 2;
@@ -263,7 +263,7 @@ fn draw_roll_background(painter: &egui::Painter, g: &Roll<'_>) {
             painter.text(
                 pos2(key.max.x - 3.0, key.center().y),
                 Align2::RIGHT_CENTER,
-                soundcraft_midi::note_name(pitch as u8),
+                add_audio_midi::note_name(pitch as u8),
                 regular(8.0),
                 Color32::from_rgb(40, 40, 40),
             );

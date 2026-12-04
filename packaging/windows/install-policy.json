@@ -1,140 +1,140 @@
 {
-  "id": "soundcraft",
-  "name": "SoundCraft",
-  "upgradeCode": "EE53D3E5-D0AE-40F9-808D-9417FDEBF61A",
+  "id": "add-audio",
+  "name": "ADD Audio",
+  "upgradeCode": "648BAC16-6FB6-4493-AA09-1BB51B8A52C0",
   "sources": [
-    "soundcraft.wxs"
+    "add-audio.wxs"
   ],
-  "icon": "assets/app-icon/soundcraft.ico",
+  "icon": "assets/app-icon/add-audio.ico",
   "localization": [],
   "extensions": [
     "UI"
   ],
   "payloads": [
     "NOTICE",
-    "soundcraft-cli.exe",
-    "soundcraft.exe"
+    "add-audio-cli.exe",
+    "add-audio.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Classes\\SoundCraft.Audio\\shell\\open\\command",
+      "Software\\Classes\\AddAudio.Audio\\shell\\open\\command",
       "",
-      "\"[#SoundcraftExe]\" \"%1\""
+      "\"[#AddAudioExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\SoundCraft.Midi\\shell\\open\\command",
+      "Software\\Classes\\AddAudio.Midi\\shell\\open\\command",
       "",
-      "\"[#SoundcraftExe]\" \"%1\""
+      "\"[#AddAudioExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.wav\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "AddAudio.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.aif\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "AddAudio.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.aiff\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "AddAudio.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.flac\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "AddAudio.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.mp3\\OpenWithProgids",
-      "SoundCraft.Audio",
+      "AddAudio.Audio",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.mid\\OpenWithProgids",
-      "SoundCraft.Midi",
+      "AddAudio.Midi",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.midi\\OpenWithProgids",
-      "SoundCraft.Midi",
+      "AddAudio.Midi",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe",
+      "Software\\Classes\\Applications\\add-audio.exe",
       "FriendlyAppName",
-      "SoundCraft"
+      "ADD Audio"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\add-audio.exe\\shell\\open\\command",
       "",
-      "\"[#SoundcraftExe]\" \"%1\""
+      "\"[#AddAudioExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".scraft",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".wav",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".aif",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".aiff",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".flac",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".mp3",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".mid",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\soundcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\add-audio.exe\\SupportedTypes",
       ".midi",
       ""
     ],
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\soundcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\add-audio.exe",
       "",
-      "[#SoundcraftExe]"
+      "[#AddAudioExe]"
     ]
   ],
   "mode": "dualScope"

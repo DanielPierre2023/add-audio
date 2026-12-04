@@ -6,13 +6,13 @@ use egui_kittest::{Harness, kittest::Queryable};
 #[test]
 fn clips_markers_trim_ignores_the_trimmed_clip() {
     let mut s = Session::default();
-    let track = s.add_track(TrackKind::Midi, soundcraft_model::ChannelFormat::Mono, None);
-    let clip = Clip::midi(s.new_clip_id(), "Notes", 1_000, 1_000, soundcraft_midi::Sequence::default());
+    let track = s.add_track(TrackKind::Midi, add_audio_model::ChannelFormat::Mono, None);
+    let clip = Clip::midi(s.new_clip_id(), "Notes", 1_000, 1_000, add_audio_midi::Sequence::default());
     let clip_id = clip.id;
     s.track_mut(track).and_then(Track::playlist_mut).unwrap().clips.push(clip);
-    s.add_marker("Inside", soundcraft_model::MarkerKind::Marker, 1_500, 1_500);
-    s.add_marker("Target", soundcraft_model::MarkerKind::Marker, 2_500, 2_500);
-    s.edit.edit_mode = soundcraft_model::EditMode::Grid;
+    s.add_marker("Inside", add_audio_model::MarkerKind::Marker, 1_500, 1_500);
+    s.add_marker("Target", add_audio_model::MarkerKind::Marker, 2_500, 2_500);
+    s.edit.edit_mode = add_audio_model::EditMode::Grid;
     s.edit.grid_clips_markers = true;
 
     assert_eq!(super::drag::drag_snap(&s, 2_100, false), 2_000);
@@ -40,7 +40,7 @@ fn track_header_selectors_have_accessible_names() {
 /// value; a screen reader otherwise sees several identical "Solo" or "Track view" controls.
 #[test]
 fn repeated_track_controls_are_named_and_valued_per_track() {
-    let mut h = harness_with(soundcraft_engine::demo::demo_engine());
+    let mut h = harness_with(add_audio_engine::demo::demo_engine());
     for name in ["Kick", "Snare"] {
         let view_label = format!("Track view for {name}");
         let view = h.query_by_role_and_label(Role::ComboBox, &view_label).unwrap_or_else(|| panic!("missing track view for {name}"));
@@ -77,7 +77,7 @@ fn repeated_track_controls_are_named_and_valued_per_track() {
 /// tell two tracks apart instead of seeing several identical "Comments" fields.
 #[test]
 fn every_track_comments_field_is_named_for_its_track() {
-    let engine = soundcraft_engine::demo::demo_engine();
+    let engine = add_audio_engine::demo::demo_engine();
     let tracks: Vec<Track> = engine.session().tracks.iter().take(2).cloned().collect();
     assert_eq!(tracks.len(), 2);
     let names: Vec<String> = tracks.iter().map(|t| format!("Comments for {}", t.name)).collect();
@@ -268,7 +268,7 @@ fn hold_clears_when_playhead_returns_or_transport_stops() {
 /// Cancel Zoom Toggle with Zoom Toggle already off keeps the scroll position a pending toggle-off restores.
 #[test]
 fn a_cancel_with_zoom_toggle_off_keeps_the_scroll_to_restore() {
-    let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, crate::Services::default());
+    let mut app = SoundApp::new(add_audio_engine::Engine::default(), None, crate::Services::default());
     app.edit_layout.zoom_back = Some(120.0);
     let v = app.run("view.zoom_toggle_cancel", json!({})).unwrap();
     assert_eq!(v["canceled"], json!(false));
@@ -276,15 +276,15 @@ fn a_cancel_with_zoom_toggle_off_keeps_the_scroll_to_restore() {
 }
 
 fn harness(n: usize) -> Harness<'static, SoundApp> {
-    let mut engine = soundcraft_engine::Engine::default();
+    let mut engine = add_audio_engine::Engine::default();
     engine.execute("track.new", &json!({"count": n})).unwrap();
     harness_with(engine)
 }
 
-fn harness_with(engine: soundcraft_engine::Engine) -> Harness<'static, SoundApp> {
+fn harness_with(engine: add_audio_engine::Engine) -> Harness<'static, SoundApp> {
     let app = SoundApp::new(engine, None, crate::Services::default());
     let builder = Harness::builder().with_size(vec2(1400.0, 900.0)).with_step_dt(1.0 / 60.0).with_context_setup(crate::framework::install_headless);
-    let builder = if std::env::var_os("SOUNDCRAFT_FADE_SHOTS").is_some() { builder.wgpu() } else { builder };
+    let builder = if std::env::var_os("ADD_AUDIO_FADE_SHOTS").is_some() { builder.wgpu() } else { builder };
     let mut h = builder.build_ui_state(
         |ui, app: &mut SoundApp| {
             let ctx = ui.ctx().clone();
@@ -300,7 +300,7 @@ fn harness_with(engine: soundcraft_engine::Engine) -> Harness<'static, SoundApp>
 
 #[test]
 fn a_file_time_stamp_at_the_end_of_the_range_draws() {
-    let mut engine = soundcraft_engine::demo::demo_engine();
+    let mut engine = add_audio_engine::demo::demo_engine();
     let s = engine.session_mut();
     s.edit.flags.insert("view.clip.time.original".into());
     s.sources.iter_mut().for_each(|src| src.time_reference = i64::MAX as u64);
@@ -308,7 +308,7 @@ fn a_file_time_stamp_at_the_end_of_the_range_draws() {
 }
 
 fn smart_demo() -> Harness<'static, SoundApp> {
-    let mut engine = soundcraft_engine::demo::demo_engine();
+    let mut engine = add_audio_engine::demo::demo_engine();
     engine.execute("edit.tool", &json!({"tool": "smart"})).unwrap();
     engine.execute("edit.mode", &json!({"mode": "slip"})).unwrap();
     harness_with(engine)
@@ -608,7 +608,7 @@ fn a_quick_clip_drag_keeps_the_clip_under_the_pointer() {
 
 #[test]
 fn fade_drag_ranges_handle_empty_short_and_saturated_clips() {
-    let mut c = Clip::audio(ClipId(1), "test", soundcraft_model::SourceId(1), 0, 100, 1);
+    let mut c = Clip::audio(ClipId(1), "test", add_audio_model::SourceId(1), 0, 100, 1);
     for side in [true, false] {
         for to in [i64::MIN, 100, 101, i64::MAX] {
             assert_eq!(fade_drag_range(&c, side, to), Some(Range::new(100, 101)));
@@ -630,7 +630,7 @@ fn fade_drag_ranges_handle_empty_short_and_saturated_clips() {
 }
 
 fn fade_shot(h: &mut Harness<SoundApp>, name: &str) {
-    if let Some(dir) = std::env::var_os("SOUNDCRAFT_FADE_SHOTS") {
+    if let Some(dir) = std::env::var_os("ADD_AUDIO_FADE_SHOTS") {
         let dir = std::path::PathBuf::from(dir);
         std::fs::create_dir_all(&dir).unwrap();
         h.render().unwrap().save(dir.join(format!("{name}.png"))).unwrap();
@@ -668,22 +668,22 @@ fn waveform_geometry(h: &Harness<SoundApp>, clip_rect: Rect) -> Vec<Vec<Pos2>> {
 }
 
 /// Replace the clip's mono source with a stereo one whose right channel is half the left, and make the track stereo.
-fn make_stereo(h: &mut Harness<'static, SoundApp>, tid: soundcraft_model::TrackId, source: soundcraft_model::SourceId) {
+fn make_stereo(h: &mut Harness<'static, SoundApp>, tid: add_audio_model::TrackId, source: add_audio_model::SourceId) {
     let audio = h.state().engine.session().pool.get(source).unwrap().clone();
     let left = audio.buffer.channels[0].clone();
     let right = left.iter().map(|sample| sample * 0.5).collect();
-    let audio = soundcraft_model::SourceAudio::new(craft_audio::AudioBuffer { sample_rate: audio.buffer.sample_rate, channels: vec![left, right] });
+    let audio = add_audio_model::SourceAudio::new(craft_audio::AudioBuffer { sample_rate: audio.buffer.sample_rate, channels: vec![left, right] });
     let s = h.state_mut().engine.session_mut();
     s.pool.insert(source, std::sync::Arc::new(audio));
-    s.track_mut(tid).unwrap().format = soundcraft_model::ChannelFormat::Stereo;
+    s.track_mut(tid).unwrap().format = add_audio_model::ChannelFormat::Stereo;
 }
 
 /// Where a fade drag presses and where it releases: the curve midpoint (bend) or the fade's end (length).
 fn fade_drag_points(
-    session: &soundcraft_model::Session,
+    session: &add_audio_model::Session,
     tl: Rect,
     lane: Rect,
-    clip: soundcraft_model::ClipId,
+    clip: add_audio_model::ClipId,
     fade_in: bool,
     bend: bool,
 ) -> (Pos2, Pos2) {
@@ -716,12 +716,9 @@ fn fade_waveform_case(channels: usize, fade_in: bool, bend: bool, mode: &str) {
     let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
     c.gain_db = -3.0;
     c.gain_env = vec![(0, -3.0), (c.length, 3.0)];
-    let target = soundcraft_model::Fade {
-        len: if bend { c.length * 2 / 3 } else { c.length / 4 },
-        shape: soundcraft_model::FadeShape::SCurve,
-        curvature: 0.0,
-    };
-    let other = soundcraft_model::Fade { len: c.length / 8, shape: soundcraft_model::FadeShape::Linear, curvature: 0.2 };
+    let target =
+        add_audio_model::Fade { len: if bend { c.length * 2 / 3 } else { c.length / 4 }, shape: add_audio_model::FadeShape::SCurve, curvature: 0.0 };
+    let other = add_audio_model::Fade { len: c.length / 8, shape: add_audio_model::FadeShape::Linear, curvature: 0.2 };
     (c.fade_in, c.fade_out) = if fade_in { (target, other) } else { (other, target) };
     h.step();
     let before = h.state().engine.session().clone();
@@ -836,7 +833,7 @@ fn fade_drag_previews_and_commits_stay_inside_the_clip() {
             let range = fade_drag_range(&clip, fade_in, sample_at(&before, tl, release.x)).unwrap();
             let mut expected = before.clone();
             let c = expected.find_clip_mut(clip.id).unwrap();
-            let fade = soundcraft_model::Fade { len: range.end - range.start, shape: soundcraft_model::FadeShape::SCurve, curvature: 0.0 };
+            let fade = add_audio_model::Fade { len: range.end - range.start, shape: add_audio_model::FadeShape::SCurve, curvature: 0.0 };
             if fade_in {
                 c.fade_in = fade;
             } else {
@@ -866,8 +863,8 @@ fn a_fade_drag_replaces_the_old_curve_and_matches_the_released_curve() {
             let tl = timeline(&h);
             let (clip, lane) = clip_on_screen(&h, |xs, xe| xs > tl.min.x + 30.0 && xe < tl.max.x - 100.0 && xe - xs > 100.0);
             let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
-            c.fade_in = soundcraft_model::Fade { len: c.length / 8, shape: soundcraft_model::FadeShape::Linear, curvature: 0.0 };
-            c.fade_out = soundcraft_model::Fade { len: c.length / 8, shape: soundcraft_model::FadeShape::EqualPower, curvature: 0.0 };
+            c.fade_in = add_audio_model::Fade { len: c.length / 8, shape: add_audio_model::FadeShape::Linear, curvature: 0.0 };
+            c.fade_out = add_audio_model::Fade { len: c.length / 8, shape: add_audio_model::FadeShape::EqualPower, curvature: 0.0 };
             h.step();
             let s = h.state().engine.session();
             let (xs, xe) = (x_of(s, tl, clip.start), x_of(s, tl, clip.end()));
@@ -908,10 +905,10 @@ fn fade_curve_sampling_keeps_steep_bends_below_a_quarter_pixel_error() {
     for (width, height) in [(420.0, 180.0), (75.0, 320.0), (10_000.0, 80.0)] {
         let body = Rect::from_min_size(Pos2::ZERO, vec2(width, height));
         for scale in [1.0, 2.0, 4.0] {
-            for shape in soundcraft_model::FadeShape::ALL {
+            for shape in add_audio_model::FadeShape::ALL {
                 for curvature in [-1.0, 1.0] {
                     for fade_in in [true, false] {
-                        let fade = soundcraft_model::Fade { len: 1000, shape, curvature };
+                        let fade = add_audio_model::Fade { len: 1000, shape, curvature };
                         let points = fade_curve_points(fade, fade_in, 0.0, width, body, scale);
                         assert!(points.len() > 17 && points.len() <= 4097);
                         assert_eq!((points.len() - 1) % 2, 0);
@@ -936,7 +933,7 @@ fn fade_curve_sampling_keeps_steep_bends_below_a_quarter_pixel_error() {
     }
     let body = Rect::from_min_size(Pos2::ZERO, vec2(1e20, 1e20));
     for scale in [f32::NAN, f32::INFINITY, 1.0] {
-        let points = fade_curve_points(soundcraft_model::Fade::default(), true, 0.0, 1e20, body, scale);
+        let points = fade_curve_points(add_audio_model::Fade::default(), true, 0.0, 1e20, body, scale);
         assert!(points.len() <= 4097);
     }
 }
@@ -947,9 +944,9 @@ fn narrow_fades_take_few_points_and_stay_within_a_quarter_pixel() {
         for height in [40.0f32, 320.0] {
             let body = Rect::from_min_size(Pos2::ZERO, vec2(width, height));
             for scale in [1.0, 2.0] {
-                for shape in soundcraft_model::FadeShape::ALL {
+                for shape in add_audio_model::FadeShape::ALL {
                     for curvature in [-1.0, 0.0, 1.0] {
-                        let fade = soundcraft_model::Fade { len: 1000, shape, curvature };
+                        let fade = add_audio_model::Fade { len: 1000, shape, curvature };
                         let points = fade_curve_points(fade, true, 0.0, width, body, scale);
                         assert!(points.len() <= ((width * scale * 4.0).ceil() as usize + 4), "{width} wide: {} points", points.len());
                         assert_eq!((points.len() - 1) % 2, 0, "an exact midpoint");
@@ -996,7 +993,7 @@ fn painted_fade_control(h: &Harness<SoundApp>, clip_rect: Rect) -> Pos2 {
 fn fade_midpoint_handles_remain_visible_and_can_be_grabbed_again() {
     for fade_in in [true, false] {
         for show_name in [true, false] {
-            for shape in [soundcraft_model::FadeShape::SCurve, soundcraft_model::FadeShape::Exponential] {
+            for shape in [add_audio_model::FadeShape::SCurve, add_audio_model::FadeShape::Exponential] {
                 for height in ["micro", "jumbo"] {
                     let mut h = smart_demo();
                     let tl = timeline(&h);
@@ -1008,7 +1005,7 @@ fn fade_midpoint_handles_remain_visible_and_can_be_grabbed_again() {
                     h.state_mut().engine.execute("view.zoom_set", &json!({"samples_per_px": spp})).unwrap();
                     h.state_mut().engine.execute("view.scroll", &json!({"to": clip.start - clip.length / 5})).unwrap();
                     let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
-                    let fade = soundcraft_model::Fade { len: c.length * 2 / 3, shape, curvature: 0.0 };
+                    let fade = add_audio_model::Fade { len: c.length * 2 / 3, shape, curvature: 0.0 };
                     if fade_in {
                         c.fade_in = fade;
                     } else {
@@ -1032,7 +1029,7 @@ fn fade_midpoint_handles_remain_visible_and_can_be_grabbed_again() {
                     assert!(h.state().gesture.is_none());
                     painted_fade_control(&h, clip_rect);
                     let side = if fade_in { "in" } else { "out" };
-                    let screenshot = show_name && height == "jumbo" && shape == soundcraft_model::FadeShape::SCurve;
+                    let screenshot = show_name && height == "jumbo" && shape == add_audio_model::FadeShape::SCurve;
                     if screenshot {
                         fade_shot(&mut h, &format!("fade-{side}-smooth-released"));
                     }
@@ -1075,7 +1072,7 @@ fn fade_midpoint_handles_remain_visible_and_can_be_grabbed_again() {
 }
 
 /// `session` with the clip's fade-in (or fade-out) curvature set.
-fn with_curvature(session: &soundcraft_model::Session, clip: soundcraft_model::ClipId, fade_in: bool, curvature: f32) -> soundcraft_model::Session {
+fn with_curvature(session: &add_audio_model::Session, clip: add_audio_model::ClipId, fade_in: bool, curvature: f32) -> add_audio_model::Session {
     let mut expected = session.clone();
     let c = expected.find_clip_mut(clip).unwrap();
     if fade_in {
@@ -1100,8 +1097,8 @@ fn fade_midpoint_bend_case(fade_in: bool, show_name: bool, dy: f32) {
     let tl = timeline(&h);
     let (clip, lane) = clip_on_screen(&h, |xs, xe| xs > tl.min.x + 30.0 && xe < tl.max.x - 100.0 && xe - xs > 100.0);
     let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
-    let target = soundcraft_model::Fade { len: c.length * 2 / 3, shape: soundcraft_model::FadeShape::SCurve, curvature: 0.0 };
-    let other = soundcraft_model::Fade { len: c.length / 8, shape: soundcraft_model::FadeShape::Linear, curvature: -0.2 };
+    let target = add_audio_model::Fade { len: c.length * 2 / 3, shape: add_audio_model::FadeShape::SCurve, curvature: 0.0 };
+    let other = add_audio_model::Fade { len: c.length / 8, shape: add_audio_model::FadeShape::Linear, curvature: -0.2 };
     (c.fade_in, c.fade_out) = if fade_in { (target, other) } else { (other, target) };
     h.step();
     let before = h.state().engine.session().clone();
@@ -1180,7 +1177,7 @@ fn fade_curve_drags_cancel_safely_or_return_to_the_original_curve() {
         let tl = timeline(&h);
         let (clip, lane) = clip_on_screen(&h, |xs, xe| xs > tl.min.x + 30.0 && xe < tl.max.x - 100.0 && xe - xs > 100.0);
         let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
-        c.fade_out = soundcraft_model::Fade { len: c.length * 2 / 3, shape: soundcraft_model::FadeShape::SCurve, curvature: 0.0 };
+        c.fade_out = add_audio_model::Fade { len: c.length * 2 / 3, shape: add_audio_model::FadeShape::SCurve, curvature: 0.0 };
         h.step();
         let midpoint = fade_midpoint(h.state().engine.session(), tl, lane, h.state().engine.session().find_clip(clip.id).unwrap().1, false).unwrap();
         let before = h.state().engine.session().clone();
@@ -1219,7 +1216,7 @@ fn existing_fades_drag_from_their_upper_curve_endpoints() {
                 let (clip, lane) = clip_on_screen(&h, |xs, xe| xs > tl.min.x + 30.0 && xe < tl.max.x - 100.0 && xe - xs > 100.0);
                 let len = if full_length { clip.length } else { clip.length * 2 / 3 };
                 let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
-                let fade = soundcraft_model::Fade { len, shape: soundcraft_model::FadeShape::SCurve, curvature: 0.35 };
+                let fade = add_audio_model::Fade { len, shape: add_audio_model::FadeShape::SCurve, curvature: 0.35 };
                 if fade_in {
                     c.fade_in = fade;
                 } else {
@@ -1266,7 +1263,7 @@ fn existing_fades_drag_from_their_upper_curve_endpoints() {
                 let range = fade_drag_range(&clip, fade_in, sample_at(&before, tl, to.x)).unwrap();
                 let mut expected = before.clone();
                 let c = expected.find_clip_mut(clip.id).unwrap();
-                let fade = soundcraft_model::Fade { len: range.end - range.start, shape: soundcraft_model::FadeShape::SCurve, curvature: 0.35 };
+                let fade = add_audio_model::Fade { len: range.end - range.start, shape: add_audio_model::FadeShape::SCurve, curvature: 0.35 };
                 assert!(fade.len < len);
                 if fade_in {
                     c.fade_in = fade;
@@ -1288,7 +1285,7 @@ fn existing_fade_handles_preserve_selector_and_other_smart_tool_zones() {
     let tl = timeline(&h);
     let (clip, lane) = clip_on_screen(&h, |xs, xe| xs > tl.min.x + 30.0 && xe < tl.max.x - 100.0 && xe - xs > 100.0);
     let c = h.state_mut().engine.session_mut().find_clip_mut(clip.id).unwrap();
-    c.fade_out = soundcraft_model::Fade { len: c.length / 2, shape: soundcraft_model::FadeShape::SCurve, curvature: 0.0 };
+    c.fade_out = add_audio_model::Fade { len: c.length / 2, shape: add_audio_model::FadeShape::SCurve, curvature: 0.0 };
     h.step();
     let s = h.state().engine.session();
     let rect = Rect::from_min_max(pos2(x_of(s, tl, clip.start), lane.min.y), pos2(x_of(s, tl, clip.end()), lane.max.y));
@@ -1491,7 +1488,7 @@ fn dragging_a_name_plate_down_drops_it_where_released() {
 
 #[test]
 fn a_pencil_click_on_a_plugin_lane_uses_the_plugin_range() {
-    let mut engine = soundcraft_engine::demo::demo_engine();
+    let mut engine = add_audio_engine::demo::demo_engine();
     engine.execute("track.view", &json!({"track": "Kick", "view": "plugin:a:input_gain"})).unwrap();
     engine.execute("edit.tool", &json!({"tool": "pencil"})).unwrap();
     let mut h = harness_with(engine);
@@ -1512,7 +1509,7 @@ fn a_pencil_click_on_a_plugin_lane_uses_the_plugin_range() {
 /// A volume lane over a clip, with two breakpoints low enough that the Smart tool would grab
 /// the clip there: the screen position of each, and the clips as they were.
 fn breakpoints_over_a_clip(tool: &str) -> (Harness<'static, SoundApp>, TrackId, [Pos2; 2], Vec<Clip>) {
-    let mut engine = soundcraft_engine::demo::demo_engine();
+    let mut engine = add_audio_engine::demo::demo_engine();
     engine.execute("edit.tool", &json!({"tool": tool})).unwrap();
     engine.execute("edit.mode", &json!({"mode": "shuffle"})).unwrap();
     let mut h = harness_with(engine);
@@ -1650,8 +1647,8 @@ fn command_click_preserves_an_existing_edit_selection() {
 #[test]
 fn command_click_adds_to_fallback_volume_views() {
     for kind in [TrackKind::Master, TrackKind::Aux, TrackKind::Vca] {
-        let mut engine = soundcraft_engine::Engine::default();
-        let track = engine.session_mut().add_track(kind, soundcraft_model::ChannelFormat::Stereo, None);
+        let mut engine = add_audio_engine::Engine::default();
+        let track = engine.session_mut().add_track(kind, add_audio_model::ChannelFormat::Stereo, None);
         engine.execute("track.view", &json!({"track": track.0, "view": "waveform"})).unwrap();
         engine.execute("edit.tool", &json!({"tool": "smart"})).unwrap();
         let mut h = harness_with(engine);
@@ -1911,7 +1908,7 @@ fn alternate_playlist_lanes_draw_only_the_clips_on_screen() {
     // One clip well inside the view, one running past its right edge, two far beyond it.
     let starts = [view.start + 4 * len, view.end - len / 2, view.end + 20 * len, view.end + 2_000 * len];
     let s = h.state_mut().engine.session_mut();
-    let mut alt = soundcraft_model::Playlist::new("alt");
+    let mut alt = add_audio_model::Playlist::new("alt");
     alt.clips = starts.iter().map(|&at| test_clip(s.new_clip_id().0, at, len)).collect();
     let track = s.tracks.first_mut().unwrap();
     (track.view, track.active_playlist) = ("playlists".into(), 0);
@@ -1932,7 +1929,7 @@ fn alternate_playlist_lanes_draw_only_the_clips_on_screen() {
 }
 
 fn test_clip(id: u64, start: Samples, len: Samples) -> Clip {
-    Clip::audio(ClipId(id), "c", soundcraft_model::SourceId(0), 0, start, len)
+    Clip::audio(ClipId(id), "c", add_audio_model::SourceId(0), 0, start, len)
 }
 
 #[test]
@@ -2094,7 +2091,7 @@ fn an_empty_selection_joins_the_halves_into_the_whole_arrow() {
 /// over Min:Secs (row y 20..37); `main` picks which carries the markers.
 fn ruler_shapes(selection: Range, scroll: Samples, armed: bool, main: TimeFormat) -> Vec<egui::epaint::ClippedShape> {
     let _palette = crate::theme::lock_test_palette();
-    let mut engine = soundcraft_engine::Engine::default();
+    let mut engine = add_audio_engine::Engine::default();
     engine.execute("track.new", &json!({"count": 1})).unwrap();
     let session = engine.session_mut();
     session.edit.selection = selection;
@@ -2307,7 +2304,7 @@ fn the_playback_line_is_set_apart_from_the_insertion_point_in_both_themes() {
 fn playback_line_colour(recording: bool) -> Option<Color32> {
     use egui::{Rect, pos2};
     let _palette = crate::theme::lock_test_palette();
-    let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, crate::Services::default());
+    let mut app = SoundApp::new(add_audio_engine::Engine::default(), None, crate::Services::default());
     app.engine.session_mut().edit.zoom.samples_per_px = 1_000.0;
     app.engine.transport.playing = true;
     app.engine.transport.recording = recording;
@@ -2333,7 +2330,7 @@ fn overlay_draws_the_playback_line_neutral_and_the_record_line_red() {
 
 #[test]
 fn alt_click_on_a_marker_deletes_it() {
-    let mut engine = soundcraft_engine::demo::demo_engine();
+    let mut engine = add_audio_engine::demo::demo_engine();
     engine.session_mut().edit.rulers = vec!["markers".into()];
     engine.execute("markers.add", &json!({"at": 48_000, "name": "Alt-delete me"})).unwrap();
     let mut h = harness_with(engine);

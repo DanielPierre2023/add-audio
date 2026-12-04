@@ -1,12 +1,12 @@
-//! The craft-ui runtime, hosted from SoundCraft's own eframe `App` (craft-libs docs/craft-framework.md, section 2.2).
+//! The craft-ui runtime, hosted from ADD Audio's own eframe `App` (craft-libs docs/craft-framework.md, section 2.2).
 //! The desktop app calls [`install`] once, [`SoundApp::before_input`] in `raw_input_hook`, [`SoundApp::close_path`]
 //! last in `logic`, and [`before_ui`] first in `ui`; the browser build and tests install with [`install_headless`].
-//! [`SoundApp::run_framework_dialogs`] runs the framework dialogs after SoundCraft's own UI.
+//! [`SoundApp::run_framework_dialogs`] runs the framework dialogs after ADD Audio's own UI.
 //!
-//! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of SoundCraft's own
+//! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of ADD Audio's own
 //! egui widgets has the keyboard. The window's Escape is read with [`escape_pressed`]; the session view is declared
 //! to the runtime with [`host_canvas`], which keeps the edit chords and the clipboard events in egui's input for
-//! SoundCraft's shortcuts, and Tab while the focused view has work for it. A focused view leaves the keyboard to the
+//! ADD Audio's shortcuts, and Tab while the focused view has work for it. A focused view leaves the keyboard to the
 //! shortcuts ([`widget_has_keyboard`]).
 
 use std::sync::{Arc, OnceLock};
@@ -34,7 +34,7 @@ pub use craft_ui::shell::embed::before_ui;
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
 
-/// The runtime's first font stack: egui's bundled faces and no installed system fonts. SoundCraft's own definitions
+/// The runtime's first font stack: egui's bundled faces and no installed system fonts. ADD Audio's own definitions
 /// ([`crate::fonts::install`]) replace it on the first frame, before anything is drawn.
 fn ui_fonts() -> UiFonts<'static> {
     UiFonts::new(&SCRIPTS).system_fonts(SystemFonts::Off)
@@ -46,7 +46,7 @@ fn install_with(ctx: &egui::Context, shell: ShellInfo, windows: Arc<dyn WindowSy
 }
 
 /// Installs the runtime on the desktop window's context, once, before the first pass. `forced_x11` when the app
-/// opens its window through XWayland. SoundCraft keeps the system's title bar on every platform.
+/// opens its window through XWayland. ADD Audio keeps the system's title bar on every platform.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn install(ctx: &egui::Context, forced_x11: bool) -> Result<(), String> {
     use craft_host::target::Backend;
@@ -61,17 +61,17 @@ pub fn install_headless(ctx: &egui::Context) {
     }
 }
 
-/// Who SoundCraft is to the framework's dialogs (the update dialogs show its name and icon).
+/// Who ADD Audio is to the framework's dialogs (the update dialogs show its name and icon).
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
-        Host::builder(AppInfo { id: "soundcraft", name: "SoundCraft", version: env!("CARGO_PKG_VERSION") })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.soundcraft.png"))
+        Host::builder(AppInfo { id: "add-audio", name: "ADD Audio", version: env!("CARGO_PKG_VERSION") })
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/com.addindividualsolutions.add-audio.png"))
             .build(),
     )
 }
 
-/// The runtime's default keys SoundCraft's own shortcuts use: F6 and Shift+F6 move between panes by default, and F6
-/// is the Trim tool in SoundCraft; Cmd+Q (Ctrl+Q) is the runtime's Quit, and SoundCraft quits through its own
+/// The runtime's default keys ADD Audio's own shortcuts use: F6 and Shift+F6 move between panes by default, and F6
+/// is the Trim tool in ADD Audio; Cmd+Q (Ctrl+Q) is the runtime's Quit, and ADD Audio quits through its own
 /// `app.quit`, which keeps its recording and recovery rules. Overrides are keyed by command id, which the command set
 /// gives.
 fn command_overrides() -> Arc<Overrides> {
@@ -94,17 +94,17 @@ impl SoundApp {
         embed::before_input(ctx, |output| self.frame_input(output));
     }
 
-    /// The root values of this frame. SoundCraft registers no commands with the runtime and lets it toggle no
-    /// chrome, so the output carries nothing it acts on. The interface scale is the one SoundCraft applied last
-    /// (`extra_windows`), so the runtime's zoom and SoundCraft's agree.
+    /// The root values of this frame. ADD Audio registers no commands with the runtime and lets it toggle no
+    /// chrome, so the output carries nothing it acts on. The interface scale is the one ADD Audio applied last
+    /// (`extra_windows`), so the runtime's zoom and ADD Audio's agree.
     fn frame_input(&mut self, _output: FrameOutput) -> FrameInput {
         let mode = if crate::theme::is_light() { craft_theme::Mode::Light } else { craft_theme::Mode::Dark };
-        // SoundCraft zooms with Cmd/Ctrl+scroll itself, so a smooth Ctrl+wheel stays a wheel event.
+        // ADD Audio zooms with Cmd/Ctrl+scroll itself, so a smooth Ctrl+wheel stays a wheel event.
         let root = RootEnv::new().mode(mode).scale(Scale::new(self.extra.applied_scale())).ctrl_wheel_pinch(false);
         FrameInput::new(root).commands(CommandInput::new().overrides(command_overrides())).host(Arc::clone(&self.framework_host))
     }
 
-    /// The framework's part of `App::logic`, after SoundCraft's own: the root window's close path. A close the app
+    /// The framework's part of `App::logic`, after ADD Audio's own: the root window's close path. A close the app
     /// asked for itself goes through; otherwise unsaved changes hold the window open while Save Changes asks, and
     /// its answer quits the app.
     pub fn close_path(&mut self, ctx: &egui::Context) {
@@ -117,25 +117,25 @@ impl SoundApp {
         });
     }
 
-    /// The framework dialogs open on [`SoundApp::framework_dialogs`], once per pass after SoundCraft's own UI.
+    /// The framework dialogs open on [`SoundApp::framework_dialogs`], once per pass after ADD Audio's own UI.
     pub(crate) fn run_framework_dialogs(&mut self, ui: &mut egui::Ui) {
         self.framework_dialogs.run(ui);
     }
 }
 
 /// The edit-mode keys (Alt+1 to Alt+4, Pro Tools' Shuffle, Slip, Spot and Grid) the session view claims, so Alt-code
-/// entry leaves them to SoundCraft's shortcuts.
+/// entry leaves them to ADD Audio's shortcuts.
 const EDIT_MODE_KEYS: [Chord; 4] =
     [Chord::new(Mods::ALT, Key::Num1), Chord::new(Mods::ALT, Key::Num2), Chord::new(Mods::ALT, Key::Num3), Chord::new(Mods::ALT, Key::Num4)];
 
 /// The widget of the session view: the Edit window's tracks and timeline (`edit`) or the Mix window's strips.
 pub fn session_view_id(edit: bool) -> egui::Id {
-    egui::Id::unique(("soundcraft-session-view", edit))
+    egui::Id::unique(("add-audio-session-view", edit))
 }
 
 /// Declares the session view `id`, drawn in this pass, as the window's document canvas. With nothing focused it is
 /// the window's key target: the edit chords, the clipboard events and the edit-mode keys stay in egui's input for
-/// SoundCraft's shortcuts, as do the arrows, Enter and the page keys. Tab and Shift+Tab stop at the view; with
+/// ADD Audio's shortcuts, as do the arrows, Enter and the page keys. Tab and Shift+Tab stop at the view; with
 /// `keeps_tab` the focused view keeps them in egui's input, else they move on from it.
 pub(crate) fn host_canvas(ctx: &egui::Context, id: egui::Id, keeps_tab: bool) {
     const KEYS: KeyUse = KeyUse::CANVAS.with_edits(EditSet::ALL).with_claims(&EDIT_MODE_KEYS);
@@ -148,13 +148,13 @@ pub(crate) fn focus_session_view(ctx: &egui::Context, id: egui::Id) {
     craft_ui::runtime::focus::request(ctx, FocusTarget::Id(id));
 }
 
-/// Whether a widget other than the session view has the keyboard. A focused session view leaves it to SoundCraft's
+/// Whether a widget other than the session view has the keyboard. A focused session view leaves it to ADD Audio's
 /// shortcuts, as with nothing focused.
 pub(crate) fn widget_has_keyboard(ctx: &egui::Context) -> bool {
     ctx.memory(|memory| memory.focused()).is_some_and(|focused| ![true, false].map(session_view_id).contains(&focused))
 }
 
-/// Whether a modal dialog, SoundCraft's, egui's or the framework's, or an egui menu or popup is up. A framework menu
+/// Whether a modal dialog, ADD Audio's, egui's or the framework's, or an egui menu or popup is up. A framework menu
 /// holds the focus in its own layer.
 pub(crate) fn overlay_open(app: &SoundApp, ctx: &egui::Context) -> bool {
     app.dialogs.open.is_some()
@@ -165,7 +165,7 @@ pub(crate) fn overlay_open(app: &SoundApp, ctx: &egui::Context) -> bool {
         || overlay::any_open(ctx, OpenFilter::Modal)
 }
 
-/// Whether Escape was pressed in this pass: from egui while one of SoundCraft's own widgets or popups has the
+/// Whether Escape was pressed in this pass: from egui while one of ADD Audio's own widgets or popups has the
 /// keyboard, otherwise the window's cancel, which the runtime routes to no component. Leaves it for later readers.
 pub(crate) fn escape_pressed(ctx: &egui::Context) -> bool {
     ctx.input(|i| i.key_pressed(egui::Key::Escape)) || window_cancel_pending(ctx)

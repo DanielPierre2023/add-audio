@@ -3,12 +3,12 @@
 //! adopts a fake under a clap:test.* id via MixEngine::adopt.
 
 use super::*;
+use add_audio_model::{Insert, SourceAudio, SourceId};
 use craft_audio::AudioBuffer;
-use soundcraft_model::{Insert, SourceAudio, SourceId};
 use std::sync::Arc;
 
 fn synth_session(level_db: f32) -> Session {
-    use soundcraft_midi::{Note, Sequence};
+    use add_audio_midi::{Note, Sequence};
     let mut s = Session::default();
     let t = s.add_track(TrackKind::Instrument, ChannelFormat::Stereo, None);
     let mut seq = Sequence::default();
@@ -66,7 +66,7 @@ fn insert_slot_a_automation_does_not_drive_the_instrument() {
     let mut s = synth_session(-6.0);
     let reference = render_range(&s, Range::new(0, 12_000), 512);
     let tr = &mut s.tracks[0];
-    let mut lane = soundcraft_model::AutomationLane::new(AutoParam::Plugin { slot: 0, param: "level".into() });
+    let mut lane = add_audio_model::AutomationLane::new(AutoParam::Plugin { slot: 0, param: "level".into() });
     lane.set_point(0, -48.0);
     tr.automation.push(lane);
     assert_eq!(render_range(&s, Range::new(0, 12_000), 512), reference);
@@ -138,7 +138,7 @@ fn member_through_aux(by_send: bool, solo_vca: bool) -> Session {
     tr.mixer.vca = Some(vca.0);
     if by_send {
         tr.mixer.output = Route::None;
-        let mut send = soundcraft_model::SendSlot::new(Route::Bus(bus));
+        let mut send = add_audio_model::SendSlot::new(Route::Bus(bus));
         send.level_db = 0.0; // a new send sits at -144 dB
         tr.mixer.sends[0] = Some(send);
     } else {
@@ -250,7 +250,7 @@ fn fade_curvature_reaches_the_rendered_audio() {
         for curvature in [-0.5, 0.0, 0.5] {
             let (mut s, t) = session_with_dc(1.0, 8192);
             s.track_mut(t).unwrap().mixer.pan = vec![-1.0];
-            let fade = soundcraft_model::Fade { len: 8192, shape: soundcraft_model::FadeShape::SCurve, curvature };
+            let fade = add_audio_model::Fade { len: 8192, shape: add_audio_model::FadeShape::SCurve, curvature };
             let c = &mut s.track_mut(t).unwrap().playlist_mut().unwrap().clips[0];
             if fade_in {
                 c.fade_in = fade;
@@ -293,7 +293,7 @@ fn fades_and_clip_gain_apply() {
     let (mut s, t) = session_with_dc(1.0, 48_000);
     {
         let c = &mut s.track_mut(t).unwrap().playlist_mut().unwrap().clips[0];
-        c.fade_in = soundcraft_model::Fade { len: 1000, shape: soundcraft_model::FadeShape::Linear, curvature: 0.0 };
+        c.fade_in = add_audio_model::Fade { len: 1000, shape: add_audio_model::FadeShape::Linear, curvature: 0.0 };
         c.gain_db = -6.0;
     }
     let out = render_range(&s, Range::new(0, 2000), 512);
@@ -312,7 +312,7 @@ fn sends_feed_aux_via_bus() {
     {
         let tr = s.track_mut(t).unwrap();
         tr.mixer.output = Route::None;
-        let mut snd = soundcraft_model::SendSlot::new(Route::Bus(bus));
+        let mut snd = add_audio_model::SendSlot::new(Route::Bus(bus));
         snd.level_db = 0.0;
         tr.mixer.sends[0] = Some(snd);
     }
@@ -325,7 +325,7 @@ fn send_level_automation_is_capped_at_the_fader_top() {
     // #884: a send lane point past +12 dB (pushed without `set_point`'s clamp) reads as +12.
     let (mut s, t) = session_with_dc(0.5, 4800);
     let tr = s.track_mut(t).unwrap();
-    tr.lane_mut(&AutoParam::SendLevel(0)).points.push(soundcraft_model::AutomationPoint { at: 0, value: 500.0 });
+    tr.lane_mut(&AutoParam::SendLevel(0)).points.push(add_audio_model::AutomationPoint { at: 0, value: 500.0 });
     assert_eq!(send_level(s.track(t).unwrap(), 0, 0.0, 100), SEND_LEVEL_MAX_DB);
 }
 
@@ -409,7 +409,7 @@ fn inserts_process_and_survive_unknown_plugins() {
     s.track_mut(t).unwrap().mixer.inserts[0] = Some(Insert::new("does-not-exist"));
     let out = render_range(&s, Range::new(0, 4800), 512);
     assert!(out[0][100] > 0.3);
-    let id = soundcraft_dsp::plugins().iter().find(|p| p.id.contains("gain")).map(|p| p.id).unwrap_or("gain");
+    let id = add_audio_dsp::plugins().iter().find(|p| p.id.contains("gain")).map(|p| p.id).unwrap_or("gain");
     let mut ins = Insert::new(id);
     ins.params.insert("gain".into(), -6.0);
     s.track_mut(t).unwrap().mixer.inserts[0] = Some(ins);
@@ -424,7 +424,7 @@ struct Stateful {
 }
 
 impl Plugin for Stateful {
-    fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+    fn info(&self) -> &'static add_audio_dsp::PluginInfo {
         self.inner.info()
     }
     fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -443,7 +443,7 @@ impl Plugin for Stateful {
     fn process(&mut self, io: &mut [Vec<f32>], frames: usize) {
         self.inner.process(io, frames);
     }
-    fn state_reader(&mut self) -> Option<Box<dyn soundcraft_dsp::PluginStateReader>> {
+    fn state_reader(&mut self) -> Option<Box<dyn add_audio_dsp::PluginStateReader>> {
         let blob = self.blob.clone();
         Some(Box::new(move || Some(blob.clone())))
     }
@@ -455,7 +455,7 @@ struct Clock {
 }
 
 impl Plugin for Clock {
-    fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+    fn info(&self) -> &'static add_audio_dsp::PluginInfo {
         self.inner.info()
     }
     fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -485,7 +485,7 @@ fn plugins_get_the_session_transport() {
     s.tempo.set_meter(0, 3, 4).unwrap();
     s.track_mut(t).unwrap().mixer.inserts[0] = Some(Insert::new("clap:test.clock"));
     let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let clock = Clock { inner: soundcraft_dsp::create("gain").unwrap(), seen: Arc::clone(&seen) };
+    let clock = Clock { inner: add_audio_dsp::create("gain").unwrap(), seen: Arc::clone(&seen) };
     let mut eng = MixEngine::new(48_000.0, 512);
     eng.set_external_instances(true);
     eng.adopt(vec![PreparedInstance { track: t, slot: 0, id: "clap:test.clock".into(), ch: 1, plugin: Box::new(clock) }]);
@@ -506,7 +506,7 @@ struct Ears {
 }
 
 impl Plugin for Ears {
-    fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+    fn info(&self) -> &'static add_audio_dsp::PluginInfo {
         self.inner.info()
     }
     fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -534,13 +534,13 @@ fn controllers_play_at_their_offsets_and_are_chased_after_a_seek() {
     let mut s = Session::default();
     let t = s.add_track(TrackKind::Instrument, ChannelFormat::Stereo, None);
     s.track_mut(t).unwrap().instrument = Some(Insert::new("clap:test.ears"));
-    let cc = |tick, kind, value| soundcraft_midi::CtrlEvent { tick, channel: 0, kind, value };
+    let cc = |tick, kind, value| add_audio_midi::CtrlEvent { tick, channel: 0, kind, value };
     let ctrls = vec![cc(4, CtrlKind::Cc(64), 127), cc(960, CtrlKind::PitchBend, -8192), cc(1920, CtrlKind::Cc(64), 0)];
-    let seq = soundcraft_midi::Sequence { ctrls, ..Default::default() };
+    let seq = add_audio_midi::Sequence { ctrls, ..Default::default() };
     let cid = s.new_clip_id();
     s.track_mut(t).unwrap().playlist_mut().unwrap().clips.push(Clip::midi(cid, "m", 0, 48_000 * 4, seq));
     let heard = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let ears = Ears { inner: soundcraft_dsp::create("gain").unwrap(), heard: Arc::clone(&heard) };
+    let ears = Ears { inner: add_audio_dsp::create("gain").unwrap(), heard: Arc::clone(&heard) };
     let mut eng = MixEngine::new(48_000.0, 512);
     eng.set_external_instances(true);
     eng.adopt(vec![PreparedInstance { track: t, slot: INSTRUMENT_SLOT, id: "clap:test.ears".into(), ch: 2, plugin: Box::new(ears) }]);
@@ -558,7 +558,7 @@ struct Keys {
 }
 
 impl Plugin for Keys {
-    fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+    fn info(&self) -> &'static add_audio_dsp::PluginInfo {
         self.inner.info()
     }
     fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -586,14 +586,14 @@ fn real_time_properties_reach_the_instrument() {
     let mut s = Session::default();
     let t = s.add_track(TrackKind::Instrument, ChannelFormat::Stereo, None);
     s.track_mut(t).unwrap().instrument = Some(Insert::new("clap:test.keys"));
-    let mut seq = soundcraft_midi::Sequence::default();
-    seq.notes.push(soundcraft_midi::Note { pitch: 60, velocity: 100, release_velocity: 64, channel: 0, start: 0, length: 480 });
+    let mut seq = add_audio_midi::Sequence::default();
+    seq.notes.push(add_audio_midi::Note { pitch: 60, velocity: 100, release_velocity: 64, channel: 0, start: 0, length: 480 });
     let cid = s.new_clip_id();
     s.track_mut(t).unwrap().playlist_mut().unwrap().clips.push(Clip::midi(cid, "m", 0, 48_000, seq));
     s.edit.values.insert(format!("rtp.{}.transpose", t.0), 12.0);
     s.edit.values.insert(format!("rtp.{}.velocity", t.0), -20.0);
     let heard = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let keys = Keys { inner: soundcraft_dsp::create("gain").unwrap(), heard: Arc::clone(&heard) };
+    let keys = Keys { inner: add_audio_dsp::create("gain").unwrap(), heard: Arc::clone(&heard) };
     let mut eng = MixEngine::new(48_000.0, 512);
     eng.set_external_instances(true);
     eng.adopt(vec![PreparedInstance { track: t, slot: INSTRUMENT_SLOT, id: "clap:test.keys".into(), ch: 2, plugin: Box::new(keys) }]);
@@ -622,11 +622,11 @@ fn external_instances_are_adopted_and_retired() {
     let dry = render_block(&mut eng, &s, 0);
     assert!(dry > 0.3, "{dry}");
     let sets = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let mut gain = soundcraft_dsp::create("gain").unwrap();
+    let mut gain = add_audio_dsp::create("gain").unwrap();
     gain.prepare(48_000.0, 512, 1);
     let fake = Stateful { inner: gain, blob: Vec::new(), sets: Arc::clone(&sets) };
     // An instance for the wrong channel count is retired, not used.
-    let wrong = Stateful { inner: soundcraft_dsp::create("gain").unwrap(), blob: Vec::new(), sets: Arc::clone(&sets) };
+    let wrong = Stateful { inner: add_audio_dsp::create("gain").unwrap(), blob: Vec::new(), sets: Arc::clone(&sets) };
     eng.adopt(vec![PreparedInstance { track: t, slot: 0, id: "clap:test.fake".into(), ch: 2, plugin: Box::new(wrong) }]);
     assert!(render_block(&mut eng, &s, 512) > 0.3);
     assert_eq!(eng.take_retired().len(), 1);
@@ -643,7 +643,7 @@ fn external_instances_are_adopted_and_retired() {
     render_block(&mut eng, &s, 20 * 512);
     assert_eq!(eng.take_retired().len(), 1);
     // Instances nobody claims are retired too; drain_plugins empties the engine.
-    eng.adopt(vec![PreparedInstance { track: t, slot: 3, id: "clap:x".into(), ch: 1, plugin: soundcraft_dsp::create("gain").unwrap() }]);
+    eng.adopt(vec![PreparedInstance { track: t, slot: 3, id: "clap:x".into(), ch: 1, plugin: add_audio_dsp::create("gain").unwrap() }]);
     render_block(&mut eng, &s, 21 * 512);
     assert_eq!(eng.take_retired().len(), 1);
     assert!(eng.drain_plugins().is_empty());
@@ -652,7 +652,7 @@ fn external_instances_are_adopted_and_retired() {
 struct Nan(Box<dyn Plugin>);
 
 impl Plugin for Nan {
-    fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+    fn info(&self) -> &'static add_audio_dsp::PluginInfo {
         self.0.info()
     }
     fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -676,7 +676,7 @@ impl Plugin for Nan {
 }
 
 fn nan(track: TrackId, slot: usize, ch: usize) -> Vec<PreparedInstance> {
-    vec![PreparedInstance { track, slot, id: "clap:test.nan".into(), ch, plugin: Box::new(Nan(soundcraft_dsp::create("gain").unwrap())) }]
+    vec![PreparedInstance { track, slot, id: "clap:test.nan".into(), ch, plugin: Box::new(Nan(add_audio_dsp::create("gain").unwrap())) }]
 }
 
 #[test]
@@ -772,7 +772,7 @@ fn failed_inserts_stop_contributing_latency_until_reset() {
             let tr = s.track_mut(target).unwrap();
             tr.mixer.inserts[0] = Some(failed);
             tr.mixer.inserts[1] = Some(healthy);
-            let mut plugin = soundcraft_dsp::create("compressor").unwrap();
+            let mut plugin = add_audio_dsp::create("compressor").unwrap();
             plugin.prepare(48_000.0, block, 2);
             let mut eng = MixEngine::new(48_000.0, block);
             eng.set_external_instances(true);
@@ -813,7 +813,7 @@ fn a_new_instance_replaces_a_matching_one_in_its_slot() {
     eng.set_external_instances(true);
     let sets = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let make = |blob: &[u8]| {
-        let mut gain = soundcraft_dsp::create("gain").unwrap();
+        let mut gain = add_audio_dsp::create("gain").unwrap();
         gain.prepare(48_000.0, 512, 1);
         Box::new(Stateful { inner: gain, blob: blob.to_vec(), sets: Arc::clone(&sets) })
     };
@@ -838,7 +838,7 @@ fn stored_state_comes_first_then_session_params() {
     let mut eng = MixEngine::new(48_000.0, 512);
     eng.set_external_instances(true);
     let sets = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let fake = Stateful { inner: soundcraft_dsp::create("gain").unwrap(), blob: Vec::new(), sets: Arc::clone(&sets) };
+    let fake = Stateful { inner: add_audio_dsp::create("gain").unwrap(), blob: Vec::new(), sets: Arc::clone(&sets) };
     eng.adopt(vec![PreparedInstance { track: t, slot: 0, id: "vst3:00000000000000000000000000000001".into(), ch: 1, plugin: Box::new(fake) }]);
     render_block(&mut eng, &s, 0);
     assert_eq!(sets.load(std::sync::atomic::Ordering::Relaxed), 1, "session params apply once");
@@ -887,7 +887,7 @@ fn delay_compensation_aligns_latent_tracks() {
         ids.push(t);
     }
     let argmax = |c: &[f32]| c.iter().enumerate().max_by(|a, b| a.1.abs().total_cmp(&b.1.abs())).map(|(i, _)| i).unwrap();
-    let lat = soundcraft_dsp::create("maximizer").unwrap().latency();
+    let lat = add_audio_dsp::create("maximizer").unwrap().latency();
     assert!(lat > 0, "test needs a latent plugin");
     let out = render_range(&s, Range::new(0, 8000), 512);
     assert_eq!(argmax(&out[0]), argmax(&out[1]), "PDC should align L and R");
@@ -999,10 +999,10 @@ fn offline_renders_line_up_with_the_timeline_in_any_block_size() {
     let tr = s.track_mut(t).unwrap();
     tr.playlist_mut().unwrap().clips.push(Clip::audio(cid, "i", SourceId(900), 0, 0, 48_000));
     tr.mixer.inserts[0] = Some(Insert::new("maximizer"));
-    let mut send = soundcraft_model::SendSlot::new(Route::Bus(bus));
+    let mut send = add_audio_model::SendSlot::new(Route::Bus(bus));
     send.level_db = 0.0;
     tr.mixer.sends[0] = Some(send);
-    let latency = soundcraft_dsp::create("maximizer").unwrap().latency();
+    let latency = add_audio_dsp::create("maximizer").unwrap().latency();
     assert!(latency > 16);
     for source in [None, Some(bus)] {
         for block in [16, 100, 512] {
@@ -1026,7 +1026,7 @@ fn offline_renders_line_up_with_the_timeline_in_any_block_size() {
 fn a_plugins_bogus_latency_is_capped() {
     struct Latent(Box<dyn Plugin>);
     impl Plugin for Latent {
-        fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+        fn info(&self) -> &'static add_audio_dsp::PluginInfo {
             self.0.info()
         }
         fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -1054,7 +1054,7 @@ fn a_plugins_bogus_latency_is_capped() {
     eng.set_external_instances(true);
     for track in [t, aux] {
         s.track_mut(track).unwrap().mixer.inserts[0] = Some(Insert::new("clap:test.latent"));
-        let mut gain = soundcraft_dsp::create("gain").unwrap();
+        let mut gain = add_audio_dsp::create("gain").unwrap();
         gain.prepare(48_000.0, 512, 1);
         eng.adopt(vec![PreparedInstance { track, slot: 0, id: "clap:test.latent".into(), ch: 1, plugin: Box::new(Latent(gain)) }]);
     }
@@ -1073,7 +1073,7 @@ fn a_hosted_instruments_latency_is_compensated() {
         pending: Option<usize>,
     }
     impl Plugin for LatentSynth {
-        fn info(&self) -> &'static soundcraft_dsp::PluginInfo {
+        fn info(&self) -> &'static add_audio_dsp::PluginInfo {
             self.inner.info()
         }
         fn prepare(&mut self, sr: f32, mb: usize, ch: usize) {
@@ -1103,7 +1103,7 @@ fn a_hosted_instruments_latency_is_compensated() {
             self.n
         }
     }
-    use soundcraft_midi::{Note, Sequence};
+    use add_audio_midi::{Note, Sequence};
     let n = 500;
     let mut s = Session::default();
     s.edit.delay_compensation = true;
@@ -1126,7 +1126,7 @@ fn a_hosted_instruments_latency_is_compensated() {
         slot: INSTRUMENT_SLOT,
         id: "clap:test.latent".into(),
         ch: 2,
-        plugin: Box::new(LatentSynth { inner: soundcraft_dsp::create("gain").unwrap(), n, t: 0, pending: None }),
+        plugin: Box::new(LatentSynth { inner: add_audio_dsp::create("gain").unwrap(), n, t: 0, pending: None }),
     }]);
     let mut out = vec![vec![0.0; 1024]; 2];
     let mut rendered = Vec::new();
@@ -1397,8 +1397,8 @@ fn apply_matrix_span_matches_the_plain_per_sample_sum() {
 }
 
 /// A volume lane through `points` (sample, dB).
-fn volume_lane(points: &[(i64, f32)]) -> soundcraft_model::AutomationLane {
-    let mut l = soundcraft_model::AutomationLane::new(AutoParam::Volume);
+fn volume_lane(points: &[(i64, f32)]) -> add_audio_model::AutomationLane {
+    let mut l = add_audio_model::AutomationLane::new(AutoParam::Volume);
     for &(at, db) in points {
         l.set_point(at, db);
     }
@@ -1508,7 +1508,7 @@ fn summed_fader_lanes_are_read_at_every_sample() {
     let one_track = render_range(&s, Range::new(0, 64), 64)[0][0] / 2.0;
     s.track_mut(muted).unwrap().mixer.mute = true;
     let vol = volume_lane(&[(0, 0.0), (1024, 0.0), (2048, -30.0), (4096, -6.0)]);
-    let mut trim = soundcraft_model::AutomationLane::new(AutoParam::Plugin { slot: u8::MAX, param: "trim".into() });
+    let mut trim = add_audio_model::AutomationLane::new(AutoParam::Plugin { slot: u8::MAX, param: "trim".into() });
     for (at, db) in [(0, 0.0), (1500, 0.0), (3000, 6.0)] {
         trim.set_point(at, db);
     }
@@ -1679,9 +1679,9 @@ fn live_midi_honours_the_track_input_device_and_channel() {
     eng.midi_ports = Some(Arc::clone(&ports));
     let tr = s.track_mut(t).unwrap();
     tr.mixer.input_monitor = true;
-    tr.mixer.input = soundcraft_model::MidiInput { device: Some("Pad"), channel: None }.route();
+    tr.mixer.input = add_audio_model::MidiInput { device: Some("Pad"), channel: None }.route();
     assert_eq!(live_peak(&mut eng, &s, &[(0x90, 60, 100)], 8), 0.0, "another device");
-    s.track_mut(t).unwrap().mixer.input = soundcraft_model::MidiInput { device: Some("Keys"), channel: Some(1) }.route();
+    s.track_mut(t).unwrap().mixer.input = add_audio_model::MidiInput { device: Some("Keys"), channel: Some(1) }.route();
     assert_eq!(live_peak(&mut eng, &s, &[(0x90, 60, 100)], 8), 0.0, "another channel");
     assert!(live_peak(&mut eng, &s, &[(0x91, 60, 100)], 8) > 0.01);
 }
@@ -1734,7 +1734,7 @@ fn ears_session() -> (Session, TrackId, MixEngine, Arc<std::sync::Mutex<Vec<(usi
     tr.instrument = Some(Insert::new("clap:test.ears"));
     tr.mixer.record_arm = true;
     let heard = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let ears = Ears { inner: soundcraft_dsp::create("gain").unwrap(), heard: Arc::clone(&heard) };
+    let ears = Ears { inner: add_audio_dsp::create("gain").unwrap(), heard: Arc::clone(&heard) };
     let mut eng = MixEngine::new(48_000.0, 512);
     eng.set_external_instances(true);
     eng.adopt(vec![PreparedInstance { track: t, slot: INSTRUMENT_SLOT, id: "clap:test.ears".into(), ch: 2, plugin: Box::new(ears) }]);
@@ -1939,7 +1939,7 @@ fn clip_notes_end_when_playback_runs_out_while_the_track_is_still_monitored() {
 
 #[test]
 fn the_clips_sustain_pedal_goes_up_when_playback_runs_out_under_monitoring() {
-    use soundcraft_midi::{CtrlEvent, CtrlKind};
+    use add_audio_midi::{CtrlEvent, CtrlKind};
     // The clip holds the pedal down from its start and never lifts it before playback ends.
     let mut s = synth_session(-6.0);
     s.tracks[0].mixer.record_arm = true;
@@ -1994,7 +1994,7 @@ fn a_lost_ports_controllers_are_reset_and_the_other_ports_kept() {
 
 #[test]
 fn a_clip_controller_at_the_start_of_the_block_a_port_is_lost_in_keeps_its_new_value() {
-    use soundcraft_midi::{CtrlEvent, CtrlKind, Sequence};
+    use add_audio_midi::{CtrlEvent, CtrlKind, Sequence};
     let (mut s, t, mut eng, heard) = ears_session();
     // The clip sets the mod wheel at its start and again 24 ticks in: sample 600 at 120 bpm.
     let mut seq = Sequence::default();
@@ -2017,7 +2017,7 @@ fn a_clip_controller_at_the_start_of_the_block_a_port_is_lost_in_keeps_its_new_v
 
 #[test]
 fn the_clips_sustain_pedal_is_not_put_down_again_when_a_device_goes_away_while_stopped() {
-    use soundcraft_midi::{CtrlEvent, CtrlKind};
+    use add_audio_midi::{CtrlEvent, CtrlKind};
     // The clip holds the pedal down from its start; playback runs out in the middle of it.
     let mut s = synth_session(-6.0);
     s.tracks[0].mixer.record_arm = true;
@@ -2052,7 +2052,7 @@ fn the_clips_sustain_pedal_is_not_put_down_again_when_a_device_goes_away_while_s
 
 #[test]
 fn a_volume_or_pan_left_by_a_device_that_went_away_goes_back_to_the_midi_default() {
-    use soundcraft_midi::{CtrlEvent, CtrlKind, Sequence};
+    use add_audio_midi::{CtrlEvent, CtrlKind, Sequence};
     let ev = |port, status, data1, data2| LiveMidi { offset: 0, port, status, data1, data2 };
     let lost = |eng: &mut MixEngine, s: &Session, pos: i64, bits: u64| {
         eng.midi.clear();
@@ -2141,7 +2141,7 @@ fn a_volume_the_full_controller_table_forgot_is_reset_only_when_its_own_device_g
 
 #[test]
 fn a_clip_volume_moved_earlier_by_the_track_delay_counts_as_set_when_a_device_goes_away() {
-    use soundcraft_midi::{CtrlEvent, CtrlKind, Sequence};
+    use add_audio_midi::{CtrlEvent, CtrlKind, Sequence};
     let ev = |port, status, data1, data2| LiveMidi { offset: 0, port, status, data1, data2 };
     // The clip sets the volume at tick 960; the track's MIDI delay of -960 ticks plays it at 0.
     let (mut s, t, mut eng, heard) = ears_session();

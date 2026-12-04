@@ -12,14 +12,14 @@ pub(crate) fn route_name(app: &SoundApp, r: &Route) -> String {
 
 /// The input selector's text on a MIDI or instrument track.
 pub(crate) fn midi_input_name(track: &Track) -> String {
-    let input = soundcraft_model::MidiInput::of(&track.mixer.input);
+    let input = add_audio_model::MidiInput::of(&track.mixer.input);
     if input.device.is_none() && input.channel.is_none() { crate::localization::text("All MIDI").to_string() } else { input.label() }
 }
 
 /// The MIDI input menu of a MIDI or instrument track: a device (or all) and a channel (or all).
 pub(crate) fn midi_input_menu(app: &mut SoundApp, ui: &mut Ui, id: TrackId) {
     let Some(route) = app.engine.session().track(id).map(|t| t.mixer.input.clone()) else { return };
-    let now = soundcraft_model::MidiInput::of(&route);
+    let now = add_audio_model::MidiInput::of(&route);
     let (device, channel) = (now.device.map(str::to_string), now.channel);
     let mut pick: Option<(Option<String>, Option<u8>)> = None;
     let mut devices: Vec<(String, bool)> =
@@ -60,7 +60,7 @@ pub(crate) fn midi_input_menu(app: &mut SoundApp, ui: &mut Ui, id: TrackId) {
         }
     });
     if let Some((device, channel)) = pick {
-        let input = match (soundcraft_model::MidiInput { device: device.as_deref(), channel }).route() {
+        let input = match (add_audio_model::MidiInput { device: device.as_deref(), channel }).route() {
             Route::Hardware(h) => h,
             _ => "none".to_string(),
         };
@@ -148,7 +148,7 @@ mod tests {
 
     #[test]
     fn stereo_track_defaults_to_a_stereo_input_pair() {
-        let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, Services::default());
+        let mut app = SoundApp::new(add_audio_engine::Engine::default(), None, Services::default());
         app.run("track.new", json!({"format": "stereo"})).unwrap();
         let track = &app.engine.session().tracks[0];
 
@@ -162,7 +162,7 @@ mod midi_input_tests {
 
     #[test]
     fn a_midi_track_names_its_device_and_channel_on_the_input_selector() {
-        let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, crate::Services::default());
+        let mut app = SoundApp::new(add_audio_engine::Engine::default(), None, crate::Services::default());
         let midi = app.run("track.new", json!({"name": "Synth", "kind": "instrument"})).unwrap()["tracks"][0].as_u64().unwrap();
         let audio = app.run("track.new", json!({"name": "Vox", "format": "mono"})).unwrap()["tracks"][0].as_u64().unwrap();
         let shown = |app: &SoundApp, id: u64| input_name(app, app.engine.session().track(TrackId(id)).unwrap());

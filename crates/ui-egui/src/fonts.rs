@@ -138,7 +138,7 @@ pub fn definitions(system_fonts: bool) -> FontDefinitions {
 /// Gives the context [`definitions`] through the framework runtime, which keeps its font providers and layout memory in
 /// step with them. The framework's chrome draws in three families besides the monospace one: the signature family
 /// (follows the proportional one) and the semibold family, which titles and strong text use because the stack the
-/// runtime started with has it; SoundCraft's own bold family serves as that one. A family left out draws missing-glyph
+/// runtime started with has it; ADD Audio's own bold family serves as that one. A family left out draws missing-glyph
 /// boxes.
 pub fn install(ctx: &egui::Context, system_fonts: bool) {
     let mut fonts = definitions(system_fonts);
