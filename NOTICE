@@ -1,18 +1,38 @@
-SoundCraft
-Copyright (c) 2026 ArtCraft Team and the SoundCraft contributors.
-Licensed under the MIT License or the Apache License, Version 2.0, at your option
-(LICENSE-MIT, LICENSE-APACHE).
+ADD Audio
+Copyright (c) 2026 ADD Individual Solutions Ltd (modifications).
 
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
-docs/brand/LICENSE-brand.txt.
+ADD Audio is a modified version of SoundCraft (https://github.com/storytold/soundcraft).
+SoundCraft: Copyright (c) 2026 ArtCraft Team and the SoundCraft contributors.
+Changes by ADD Individual Solutions Ltd: renamed the product and its programs, folders and
+identifiers to ADD Audio (the .scraft session format, its MIME type and the track-preset
+markers upstream wrote are unchanged or still accepted, so existing sessions and presets keep
+working); replaced the app icon with the ADD brand mark; removed the ArtCraft brand assets and
+community links; pointed the self-update at ADD's repository; added a complete Romanian
+interface translation; replaced the build workflows. ADD Audio is not made or endorsed by the
+ArtCraft Team.
+
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE). Contributions are accepted under the same terms; the Apache
+License 2.0 includes an express patent licence from contributors (section 3).
+
+The ADD app icon (assets/app-icon/add-audio.svg and its renders) draws its letters from Fraunces
+ExtraBold, Copyright 2020 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces),
+SIL Open Font License 1.1, as outlines; no font file is bundled.
+
+Trademarks
+
+Avid and Pro Tools are trademarks of Avid Technology, Inc. ADD Audio, like SoundCraft, is an
+independent, clean-room project. It is not affiliated with, endorsed by or derived from Avid.
+Those names appear only to describe compatibility. The ArtCraft name and marks belong to the
+ArtCraft Team and are not covered by the licences above. The ADD name and mark are
+ADD Individual Solutions Ltd's.
 
 Third-party material
 
 This product bundles third-party material under its own licenses, listed below. The per-file
 list (author, source, license) is in ATTRIBUTION.md.
 
-Original SoundCraft material: icons are drawn in code; demo audio is synthesised in code.
+Original app material: icons are drawn in code; demo audio is synthesised in code.
 The egui default fonts (Ubuntu-Light, Hack, Noto Emoji, Emoji Icon Font) ship inside the egui crate
 under their own open licenses (see ATTRIBUTION.md).
 

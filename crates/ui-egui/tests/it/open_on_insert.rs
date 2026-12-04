@@ -1,32 +1,31 @@
 //! #486: picking a plugin for an insert slot opens it straight away, as DAWs do, from the Mix
 //! window's slots and the Edit window's Inserts column alike.
 
+use add_audio_model::TrackId;
+use add_audio_ui_egui::{MainWindow, Services, SoundApp};
 use egui::{Key, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
-use soundcraft_model::TrackId;
-use soundcraft_ui_egui::{MainWindow, Services, SoundApp};
 
-fn harness(engine: soundcraft_engine::Engine, window: MainWindow) -> Harness<'static, SoundApp> {
+fn harness(engine: add_audio_engine::Engine, window: MainWindow) -> Harness<'static, SoundApp> {
     let mut app = SoundApp::new(engine, None, Services::default());
     app.ui.window = window;
     app.run("view.edit_inserts_ae", json!({})).unwrap();
     app.run("track.height", json!({"tracks": ["Vox"], "height": "medium"})).unwrap();
-    let mut h =
-        Harness::builder().with_context_setup(soundcraft_ui_egui::framework::install_headless).with_size(vec2(1400.0, 1000.0)).build_ui_state(
-            |ui, app: &mut SoundApp| {
-                app.logic(&ui.ctx().clone());
-                app.ui(ui);
-            },
-            app,
-        );
+    let mut h = Harness::builder().with_context_setup(add_audio_ui_egui::framework::install_headless).with_size(vec2(1400.0, 1000.0)).build_ui_state(
+        |ui, app: &mut SoundApp| {
+            app.logic(&ui.ctx().clone());
+            app.ui(ui);
+        },
+        app,
+    );
     h.run_steps(4);
     h
 }
 
-fn vox() -> soundcraft_engine::Engine {
-    let mut engine = soundcraft_engine::Engine::default();
+fn vox() -> add_audio_engine::Engine {
+    let mut engine = add_audio_engine::Engine::default();
     engine.execute("track.new", &json!({"name": "Vox"})).unwrap();
     engine
 }
@@ -36,9 +35,9 @@ fn vox_id(h: &Harness<SoundApp>) -> TrackId {
 }
 
 /// Two built-in effects from one category, and the category's menu label.
-fn two_effects() -> (String, &'static soundcraft_dsp::PluginInfo, &'static soundcraft_dsp::PluginInfo) {
-    let first = soundcraft_dsp::plugins().iter().find(|p| !p.is_instrument).unwrap();
-    let other = soundcraft_dsp::plugins().iter().find(|p| p.category == first.category && p.id != first.id).unwrap();
+fn two_effects() -> (String, &'static add_audio_dsp::PluginInfo, &'static add_audio_dsp::PluginInfo) {
+    let first = add_audio_dsp::plugins().iter().find(|p| !p.is_instrument).unwrap();
+    let other = add_audio_dsp::plugins().iter().find(|p| p.category == first.category && p.id != first.id).unwrap();
     (format!("{:?}", first.category), first, other)
 }
 

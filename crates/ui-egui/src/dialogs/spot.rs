@@ -1,12 +1,12 @@
 //! The Spot dialog: exact positions for clips in Spot mode.
 
 use crate::theme::mono;
+use add_audio_engine::cmd::MAX_POSITION;
+use add_audio_engine::edit::first_movable;
+use add_audio_model::{ClipId, Session, SourceId, TrackId};
+use add_audio_time::{Samples, TimeFormat, format_length};
 use egui::{Id, RichText, TextEdit, Ui, vec2};
 use serde_json::{Value, json};
-use soundcraft_engine::cmd::MAX_POSITION;
-use soundcraft_engine::edit::first_movable;
-use soundcraft_model::{ClipId, Session, SourceId, TrackId};
-use soundcraft_time::{Samples, TimeFormat, format_length};
 
 #[derive(Debug, Clone)]
 pub enum Target {

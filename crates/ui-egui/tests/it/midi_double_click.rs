@@ -1,9 +1,9 @@
 //! Double-clicking a MIDI clip with the Grabber opens it in the MIDI Editor, as in Pro Tools.
 
+use add_audio_engine::model::ClipId;
+use add_audio_ui_egui::{Services, SoundApp, edit_window, midi_editor};
 use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, Rect, pos2, vec2};
 use serde_json::json;
-use soundcraft_engine::model::ClipId;
-use soundcraft_ui_egui::{Services, SoundApp, edit_window, midi_editor};
 
 struct Rig {
     ctx: egui::Context,
@@ -12,10 +12,10 @@ struct Rig {
 
 impl Rig {
     fn new(tool: &str) -> Rig {
-        let mut app = SoundApp::new(soundcraft_engine::demo::demo_engine(), None, Services::default());
+        let mut app = SoundApp::new(add_audio_engine::demo::demo_engine(), None, Services::default());
         app.engine.execute("edit.tool", &json!({"tool": tool})).unwrap();
         let mut r = Rig { ctx: egui::Context::default(), app };
-        soundcraft_ui_egui::framework::install_headless(&r.ctx);
+        add_audio_ui_egui::framework::install_headless(&r.ctx);
         for _ in 0..4 {
             r.frame(vec![]);
         }

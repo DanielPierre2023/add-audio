@@ -1,4 +1,4 @@
-//! SoundCraft / Setup › Preferences: the complete settings surface, including placeholders for features whose
+//! ADD Audio / Setup › Preferences: the complete settings surface, including placeholders for features whose
 //! underlying behaviour does not exist yet. A placeholder is never interactive: enabling a row
 //! requires a real command and persistence policy first.
 
@@ -734,7 +734,7 @@ pub fn show(app: &mut SoundApp, ctx: &egui::Context) {
         ui.allocate_exact_size(screen.size(), egui::Sense::click_and_drag());
     });
 
-    let mut window = egui::Window::new(crate::localization::text("SoundCraft Preferences"))
+    let mut window = egui::Window::new(crate::localization::text("ADD Audio Preferences"))
         .id(egui::Id::unique("preferences_window"))
         .open(&mut open)
         .order(egui::Order::Foreground)
@@ -1055,9 +1055,9 @@ fn text_matches(text: &str, search: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use add_audio_engine::Engine;
     use egui_kittest::Harness;
     use egui_kittest::kittest::{NodeT, Queryable};
-    use soundcraft_engine::Engine;
 
     /// Whether a preference value is a plain number or unit amount that needs no translation.
     fn is_numeric(value: &str) -> bool {
@@ -1393,7 +1393,7 @@ mod tests {
 
     /// The application menu invokes the same Preferences command as Setup.
     #[test]
-    fn soundcraft_menu_opens_preferences_through_the_same_command() {
+    fn add_audio_menu_opens_preferences_through_the_same_command() {
         let app = SoundApp::new(Engine::default(), None, crate::Services::default());
         let mut harness =
             Harness::builder().with_context_setup(crate::framework::install_headless).with_size(egui::vec2(1600.0, 1000.0)).build_ui_state(
@@ -1404,7 +1404,7 @@ mod tests {
                 app,
             );
         harness.run_steps(4);
-        harness.get_by_label("SoundCraft").click();
+        harness.get_by_label("ADD Audio").click();
         harness.run_steps(2);
         harness.get_by_label("Preferences...").click();
         harness.run_steps(2);
@@ -1413,7 +1413,7 @@ mod tests {
 
     /// The in-window application menu visibly disables Preferences during playback.
     #[test]
-    fn soundcraft_menu_disables_preferences_during_playback() {
+    fn add_audio_menu_disables_preferences_during_playback() {
         let mut app = SoundApp::new(Engine::default(), None, crate::Services::default());
         app.engine.transport.playing = true;
         let mut harness =
@@ -1425,7 +1425,7 @@ mod tests {
                 app,
             );
         harness.run_steps(4);
-        harness.get_by_label("SoundCraft").click();
+        harness.get_by_label("ADD Audio").click();
         harness.run_steps(2);
         assert!(harness.get_by_label("Preferences...").accesskit_node().is_disabled());
     }

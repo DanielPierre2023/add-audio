@@ -1,20 +1,20 @@
 //! New Tracks opens from the Tracks list's + button, and from a double-click below the last
 //! track (Edit) or right of the last strip (Mix).
 
+use add_audio_ui_egui::{MainWindow, Services, SoundApp};
 use egui::accesskit::Role;
 use egui::{Pos2, pos2, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{Queryable, by};
-use soundcraft_ui_egui::{MainWindow, Services, SoundApp};
 
 fn harness(tracks: usize) -> Harness<'static, SoundApp> {
-    let mut engine = soundcraft_engine::Engine::default();
+    let mut engine = add_audio_engine::Engine::default();
     if tracks > 0 {
         engine.execute("track.new", &serde_json::json!({"count": tracks})).unwrap();
     }
     let app = SoundApp::new(engine, None, Services::default());
     let mut h = Harness::builder()
-        .with_context_setup(soundcraft_ui_egui::framework::install_headless)
+        .with_context_setup(add_audio_ui_egui::framework::install_headless)
         .with_size(vec2(1400.0, 900.0))
         .with_step_dt(1.0 / 60.0)
         .build_ui_state(

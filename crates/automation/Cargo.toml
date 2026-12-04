@@ -1,6 +1,6 @@
 [package]
-name = "soundcraft-automation"
-description = "SoundCraft agent control: MCP server (stdio JSON-RPC), headless engine backend and control-channel client"
+name = "add-audio-automation"
+description = "ADD Audio agent control: MCP server (stdio JSON-RPC), headless engine backend and control-channel client"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,9 +9,9 @@ repository.workspace = true
 
 [dependencies]
 craft-mcp-server.workspace = true
-soundcraft-engine.workspace = true
+add-audio-engine.workspace = true
 craft-audio.workspace = true
-soundcraft-time.workspace = true
+add-audio-time.workspace = true
 serde_json.workspace = true
 log.workspace = true
 thiserror.workspace = true

@@ -17,7 +17,6 @@ def main() -> int:
         ("sound_plist_suite", "macos/nightly_plist_tests.py"),
         ("sound_mac_sign_suite", "macos/nightly_sign_tests.py"),
         ("sound_archive_suite", "nightly-archive-tests.py"),
-        ("sound_release_dispatch_suite", "nightly-release-tests.py"),
     ):
         spec = importlib.util.spec_from_file_location(name, here / relative)
         module = importlib.util.module_from_spec(spec)

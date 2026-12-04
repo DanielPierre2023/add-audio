@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate the staged Arch launcher without building or opening SoundCraft.
+# Validate the staged Arch launcher without building or opening ADD Audio.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -7,16 +7,16 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 stage="$work/source"
 dst="$work/dist"
-base=soundcraft-0.0.1-nightly.1-linux-x86_64
+base=add-audio-0.0.1-nightly.1-linux-x86_64
 mkdir -p "$stage/bin" "$dst" "$work/extract"
 
 # A local argv recorder stands in for the compiled binaries. It never opens a UI.
-cat >"$stage/bin/soundcraft" <<'RECORDER'
+cat >"$stage/bin/add-audio" <<'RECORDER'
 #!/bin/sh
 printf '<%s>\n' "$@"
 RECORDER
-chmod 755 "$stage/bin/soundcraft"
-cp "$stage/bin/soundcraft" "$stage/bin/soundcraft-cli"
+chmod 755 "$stage/bin/add-audio"
+cp "$stage/bin/add-audio" "$stage/bin/add-audio-cli"
 
 bash "$HERE/nightly-arch-tar.sh" "$stage" "$work/stage" "$dst" "$base"
 tar -xzf "$dst/$base.tar.gz" -C "$work/extract"
@@ -25,18 +25,18 @@ bin="$work/extract/$base/bin"
 mkdir -p "$work/installed"
 cp -R "$bin" "$work/installed/bin"
 bin="$work/installed/bin"
-mv "$bin/soundcraft" "$bin/soundcraft-nightly"
-mv "$bin/soundcraft-cli" "$bin/soundcraft-nightly-cli"
+mv "$bin/add-audio" "$bin/add-audio-nightly"
+mv "$bin/add-audio-cli" "$bin/add-audio-nightly-cli"
 
-[[ ! -e "$stage/bin/.soundcraft-nightly" ]]
-cmp "$stage/bin/soundcraft" "$bin/.soundcraft-nightly/soundcraft"
-cmp "$stage/bin/soundcraft-cli" "$bin/soundcraft-nightly-cli"
-profile="${XDG_CONFIG_HOME:-${HOME:-}/.config}/soundcraft-nightly"
+[[ ! -e "$stage/bin/.add-audio-nightly" ]]
+cmp "$stage/bin/add-audio" "$bin/.add-audio-nightly/add-audio"
+cmp "$stage/bin/add-audio-cli" "$bin/add-audio-nightly-cli"
+profile="${XDG_CONFIG_HOME:-${HOME:-}/.config}/add-audio-nightly"
 # A launch adds the Launcher's literal selector/root pair and the file delimiter; a version query or
 # an already-formed protocol passes through untouched.
 expect_launch() {
   expected="$(printf '<%s>\n' --launch-profile nightly-v1 --profile-root "$profile" -- "$@")"
-  actual=$(PATH="$bin:$PATH" soundcraft-nightly "$@")
+  actual=$(PATH="$bin:$PATH" add-audio-nightly "$@")
   [[ "$actual" == "$expected" ]] || {
     printf 'expected:\n%s\nactual:\n%s\n' "$expected" "$actual" >&2
     exit 1
@@ -44,7 +44,7 @@ expect_launch() {
 }
 expect_forwarded() {
   expected="$(printf '<%s>\n' "$@")"
-  actual=$(PATH="$bin:$PATH" soundcraft-nightly "$@")
+  actual=$(PATH="$bin:$PATH" add-audio-nightly "$@")
   [[ "$actual" == "$expected" ]] || {
     printf 'expected:\n%s\nactual:\n%s\n' "$expected" "$actual" >&2
     exit 1

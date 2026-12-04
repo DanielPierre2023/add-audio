@@ -1,6 +1,6 @@
 //! Borrowed document equality for the saved-state indicator.
 
-use soundcraft_model::{EditState, Mixer, Session, Track};
+use add_audio_model::{EditState, Mixer, Session, Track};
 
 /// Equal apart from navigation and live input flags, without copying document data.
 pub(super) fn same_document(saved: &Session, doc: &Session) -> bool {
@@ -210,8 +210,8 @@ fn edit_values<'a>(edit: &'a EditState, navigation: &'a EditState) -> impl Parti
 #[cfg(test)]
 mod tests {
     use super::*;
-    use soundcraft_model::{ChannelFormat, Clip, ClipId, SourceId, TrackId, TrackKind, ZoomToggle};
-    use soundcraft_time::{Range, TimeFormat};
+    use add_audio_model::{ChannelFormat, Clip, ClipId, SourceId, TrackId, TrackKind, ZoomToggle};
+    use add_audio_time::{Range, TimeFormat};
     use std::sync::Arc;
 
     /// The clone-based policy, extended to ignore live input flags, serves as a test oracle.
@@ -258,11 +258,11 @@ mod tests {
     fn persisted_edit_settings_still_change_document_equality() {
         let saved = Session::default();
         let edits: &[(&str, fn(&mut EditState))] = &[
-            ("tool", |e| e.tool = soundcraft_model::Tool::Grabber),
-            ("edit_mode", |e| e.edit_mode = soundcraft_model::EditMode::Grid),
+            ("tool", |e| e.tool = add_audio_model::Tool::Grabber),
+            ("edit_mode", |e| e.edit_mode = add_audio_model::EditMode::Grid),
             ("selected_sources", |e| e.selected_sources.push(SourceId(1))),
-            ("grid", |e| e.grid = soundcraft_time::GridValue::Seconds(2.0)),
-            ("nudge", |e| e.nudge = soundcraft_time::GridValue::Seconds(2.0)),
+            ("grid", |e| e.grid = add_audio_time::GridValue::Seconds(2.0)),
+            ("nudge", |e| e.nudge = add_audio_time::GridValue::Seconds(2.0)),
             ("grid_lines", |e| e.grid_lines = !e.grid_lines),
             ("grid_follow_main", |e| e.grid_follow_main = !e.grid_follow_main),
             ("nudge_follow_main", |e| e.nudge_follow_main = !e.nudge_follow_main),
@@ -315,7 +315,7 @@ mod tests {
         let track = saved.add_track(TrackKind::Audio, ChannelFormat::Mono, None);
         let clip = Clip::audio(saved.new_clip_id(), "Clip", SourceId(900), 0, 0, 100);
         saved.track_mut(track).unwrap().playlist_mut().unwrap().clips.push(clip);
-        let audio = Arc::new(soundcraft_model::SourceAudio::new(craft_audio::AudioBuffer { sample_rate: 48_000, channels: vec![vec![0.5; 100]] }));
+        let audio = Arc::new(add_audio_model::SourceAudio::new(craft_audio::AudioBuffer { sample_rate: 48_000, channels: vec![vec![0.5; 100]] }));
         saved.pool.insert(SourceId(900), audio);
         check(&saved, &saved.clone(), true, "shared decoded audio");
         let mut doc = saved.clone();
@@ -335,7 +335,7 @@ mod tests {
     /// Only arm and monitoring are transient; every other mixer field still contributes to dirtiness.
     #[test]
     fn live_flags_do_not_hide_persistent_mixer_changes() {
-        use soundcraft_model::{AutomationMode, BusId, Insert, Route, SendSlot, SurroundPan};
+        use add_audio_model::{AutomationMode, BusId, Insert, Route, SendSlot, SurroundPan};
         let mut saved = Session::default();
         let track = saved.add_track(TrackKind::Audio, ChannelFormat::Mono, None);
         let mut live = saved.clone();

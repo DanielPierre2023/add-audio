@@ -1,6 +1,6 @@
 [package]
-name = "soundcraft-ui-egui"
-description = "SoundCraft's egui user interface: Edit and Mix windows, transport, dialogs, control channel"
+name = "add-audio-ui-egui"
+description = "ADD Audio's egui user interface: Edit and Mix windows, transport, dialogs, control channel"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -15,18 +15,18 @@ craft-host.workspace = true
 craft-keymap.workspace = true
 craft-theme.workspace = true
 craft-window.workspace = true
-soundcraft-time.workspace = true
+add-audio-time.workspace = true
 craft-audio.workspace = true
-soundcraft-midi.workspace = true
-soundcraft-dsp.workspace = true
-soundcraft-clap-host.workspace = true
-soundcraft-vst3-host.workspace = true
-soundcraft-au-host.workspace = true
-soundcraft-model.workspace = true
-soundcraft-mix.workspace = true
-soundcraft-engine.workspace = true
-soundcraft-playback.workspace = true
-soundcraft-video.workspace = true
+add-audio-midi.workspace = true
+add-audio-dsp.workspace = true
+add-audio-clap-host.workspace = true
+add-audio-vst3-host.workspace = true
+add-audio-au-host.workspace = true
+add-audio-model.workspace = true
+add-audio-mix.workspace = true
+add-audio-engine.workspace = true
+add-audio-playback.workspace = true
+add-audio-video.workspace = true
 # 0.37 makes the bundled faces opt-in; the app's own font loader starts from
 # `FontDefinitions::default()`, and kittest never supplies fonts to this root.
 egui = { workspace = true, features = ["default_fonts", "monochrome_emoji_fonts"] }

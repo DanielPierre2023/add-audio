@@ -4,7 +4,7 @@
 
 mod common;
 
-use soundcraft_dsp::Plugin;
+use add_audio_dsp::Plugin;
 use std::sync::Mutex;
 
 const GAIN: &str = "clap:org.soundcraft.test.gain";
@@ -41,7 +41,7 @@ fn main() {
     log::set_logger(&Warnings).expect("logger");
     log::set_max_level(log::LevelFilter::Warn);
     common::fixture_dir();
-    let mut p = soundcraft_clap_host::create(GAIN).expect("fixture");
+    let mut p = add_audio_clap_host::create(GAIN).expect("fixture");
     p.prepare(48_000.0, 64, 2);
     let mut ed = p.editor().expect("editor handle");
     assert!(!ed.is_open());
@@ -49,12 +49,12 @@ fn main() {
     assert!(ed.is_open());
     ed.open().expect("opening again just raises it");
     // The fixture "edits" the gain in its GUI; the edit arrives as an output event of the next
-    // block and is reported (in SoundCraft units) by idle.
+    // block and is reported (in ADD Audio units) by idle.
     let io = block(&mut p);
     assert!((io[0][10] - 0.25).abs() < 1e-6, "{}", io[0][10]);
     // Only the main thread drives the editor, on every platform (#901). Another thread, named or
     // not, is refused: it neither takes the edit idle reports nor closes or reopens the editor.
-    for name in [None, Some("soundcraft-ui")] {
+    for name in [None, Some("add-audio-ui")] {
         let mut other = p.editor().expect("editor handle");
         let thread = match name {
             Some(n) => std::thread::Builder::new().name(n.to_string()),
@@ -92,7 +92,7 @@ fn main() {
     // #901: a plugin dropped on another thread with its editor open (an audio callback dropped
     // by the device's thread) does not destroy the editor there, clap.gui being main-thread only:
     // it warns and leaves it.
-    let mut p = soundcraft_clap_host::create(GAIN).expect("fixture");
+    let mut p = add_audio_clap_host::create(GAIN).expect("fixture");
     p.prepare(48_000.0, 64, 2);
     let mut ed = p.editor().expect("editor handle");
     ed.open().expect("open on the main thread");

@@ -1,11 +1,11 @@
 # Command-line tool
 
-`soundcraft-cli` runs SoundCraft without a window: it converts and inspects audio, runs engine
+`add-audio-cli` runs ADD Audio without a window: it converts and inspects audio, runs engine
 commands on a session, serves MCP, and calls a running app. Follows
 [RFC-0012](https://github.com/storytold/craft-contrib/pull/18) (command-line conventions for the
 Craft apps).
 
-`soundcraft-cli --help` and `soundcraft-cli <subcommand> --help` are the source of truth for
+`add-audio-cli --help` and `add-audio-cli <subcommand> --help` are the source of truth for
 flags, values and defaults. This page does not repeat them.
 
 | Subcommand | What it does |
@@ -22,15 +22,15 @@ flags, values and defaults. This page does not repeat them.
 | `plugins` | Lists the built-in plugins |
 
 ```sh
-soundcraft-cli --version                 # also -V; there is no `version` subcommand
-soundcraft-cli help convert              # the same as `convert --help`
-soundcraft-cli info session.scraft
-soundcraft-cli convert in.wav out.flac --bit-depth 16 --rate 44100
-soundcraft-cli run --demo --cmd 'mix.volume={"track":"Kick","db":-6}' --bounce mix.wav
-soundcraft-cli script steps.txt --demo --keep-going --save out.scraft
-soundcraft-cli commands bounce
-soundcraft-cli commands --json --compact
-soundcraft-cli describe file.bounce_mix
+add-audio-cli --version                 # also -V; there is no `version` subcommand
+add-audio-cli help convert              # the same as `convert --help`
+add-audio-cli info session.scraft
+add-audio-cli convert in.wav out.flac --bit-depth 16 --rate 44100
+add-audio-cli run --demo --cmd 'mix.volume={"track":"Kick","db":-6}' --bounce mix.wav
+add-audio-cli script steps.txt --demo --keep-going --save out.scraft
+add-audio-cli commands bounce
+add-audio-cli commands --json --compact
+add-audio-cli describe file.bounce_mix
 ```
 
 ## Output and exit codes
@@ -41,7 +41,7 @@ pretty-print it; `--compact` prints the same JSON on one line. The result lines 
 `script` (`ID: JSON`) and the `--bounce` and `--save` results are always one line each. `commands`
 (without `--json`), `plugins`, `parity` and the `.scraft` summary of `info` are text. The
 `enabled` and `disabled_reason` fields of `describe` and `commands --json` are worked out against
-an empty session, not a session you have open. Errors go to standard error as `error: <message>`, and so do the warnings and errors SoundCraft and the plugin hosts log (`warning: <message>`, `error: <message>`), such as a plugin that fails to load. `mcp` writes only the protocol
+an empty session, not a session you have open. Errors go to standard error as `error: <message>`, and so do the warnings and errors ADD Audio and the plugin hosts log (`warning: <message>`, `error: <message>`), such as a plugin that fails to load. `mcp` writes only the protocol
 to standard output.
 
 | Exit code | Meaning |
@@ -78,7 +78,7 @@ link stays. An existing file that is not an input is replaced without asking.
 
 | Variable | Flag | Notes |
 |---|---|---|
-| `SOUNDCRAFT_CONTROL_PORT` | `app --port` (CLI), `--control` (desktop app) | A port or `host:port`, an IPv6 host in brackets (`[::1]:7979`). The desktop app takes the port of a loopback `host:port` (`127.0.0.1`, `localhost`). Its control server listens on `127.0.0.1` only, so it ignores another host from the variable, with a log warning, and starts no control server; given to `--control`, another host is a usage error |
+| `ADD_AUDIO_CONTROL_PORT` | `app --port` (CLI), `--control` (desktop app) | A port or `host:port`, an IPv6 host in brackets (`[::1]:7979`). The desktop app takes the port of a loopback `host:port` (`127.0.0.1`, `localhost`). Its control server listens on `127.0.0.1` only, so it ignores another host from the variable, with a log warning, and starts no control server; given to `--control`, another host is a usage error |
 
 - A flag wins over its variable.
 - An empty variable counts as unset.
@@ -87,53 +87,53 @@ link stays. An existing file that is not an input is replaced without asking.
 - The automation roots (`--automation-read-root`, `--automation-write-root`) are flags only. No
   variable grants file access.
 
-`SOUNDCRAFT_CONFIG_DIR`, `SOUNDCRAFT_NO_PREFS`, `SOUNDCRAFT_NO_SYSTEM_FONTS`, `SOUNDCRAFT_WAYLAND`
+`ADD_AUDIO_CONFIG_DIR`, `ADD_AUDIO_NO_PREFS`, `ADD_AUDIO_NO_SYSTEM_FONTS`, `ADD_AUDIO_WAYLAND`
 (Linux) and `RUST_LOG` configure the desktop app (see the [README](../README.md#logs) and
-[the control protocol](control-protocol.md)), not the CLI. `soundcraft --help` lists them.
-An empty variable counts as unset (RFC-0012 rule 1.7), except `SOUNDCRAFT_CONFIG_DIR`: empty means
+[the control protocol](control-protocol.md)), not the CLI. `add-audio --help` lists them.
+An empty variable counts as unset (RFC-0012 rule 1.7), except `ADD_AUDIO_CONFIG_DIR`: empty means
 no settings folder.
 
-`SOUNDCRAFT_NO_PREFS`, `SOUNDCRAFT_NO_SYSTEM_FONTS` and `SOUNDCRAFT_WAYLAND` are on/off switches with
+`ADD_AUDIO_NO_PREFS`, `ADD_AUDIO_NO_SYSTEM_FONTS` and `ADD_AUDIO_WAYLAND` are on/off switches with
 one rule: `1/on/true/yes` is on, `0/off/false/no` is off (any case, spaces ignored), and unset or
 blank is the default (off). A value that isn't one of these spellings is ignored (the default applies) and logs a warning that
 names the variable.
 
 ## Desktop app launch flags
 
-`soundcraft [OPTIONS] [FILES]...` takes the same strict parsing and exit codes.
-`soundcraft --help` lists the flags:
+`add-audio [OPTIONS] [FILES]...` takes the same strict parsing and exit codes.
+`add-audio --help` lists the flags:
 
 | Flag | Meaning |
 |---|---|
 | `FILES` | Sessions, audio and MIDI files to open; put `--` before a name that starts with `-` |
 | `--demo` (alias `--sample`) | Start with the demo session |
 | `--no-audio` | Don't open an audio device |
-| `--control <PORT>` | Start the control server on this port (`0` picks a free port and prints it); falls back to `SOUNDCRAFT_CONTROL_PORT` |
+| `--control <PORT>` | Start the control server on this port (`0` picks a free port and prints it); falls back to `ADD_AUDIO_CONTROL_PORT` |
 | `--version`, `-V` | Print the version |
 | `--help`, `-h` | Print the flags and the environment variables |
 
 ## Man pages and completions
 
-The Linux `.deb` and `.rpm` packages install `man soundcraft-cli` (plus a page per subcommand, such
-as `man soundcraft-cli-convert`) and completions for bash, zsh and fish. The Linux and FreeBSD
+The Linux `.deb` and `.rpm` packages install `man add-audio-cli` (plus a page per subcommand, such
+as `man add-audio-cli-convert`) and completions for bash, zsh and fish. The Linux and FreeBSD
 tarballs carry the same files. The pages list each flag's environment variable, as `--help` does.
 The desktop app has neither.
 
 Without a package, generate them from a source checkout:
 
 ```sh
-cargo run -p soundcraft-cli --example man-and-completions -- out/
+cargo run -p add-audio-cli --example man-and-completions -- out/
 ```
 
-`out/` then holds `soundcraft-cli.bash`, `_soundcraft-cli` (zsh), `soundcraft-cli.fish`,
-`soundcraft-cli.elv` (elvish), `_soundcraft-cli.ps1` (PowerShell) and the `.1` man pages. Copy
-`soundcraft-cli.bash` to `~/.local/share/bash-completion/completions/soundcraft-cli`,
-`soundcraft-cli.fish` into `~/.config/fish/completions/`, `_soundcraft-cli` into a directory on
-zsh's `$fpath`, and read a page with `man -l out/soundcraft-cli.1`.
+`out/` then holds `add-audio-cli.bash`, `_add_audio-cli` (zsh), `add-audio-cli.fish`,
+`add-audio-cli.elv` (elvish), `_add_audio-cli.ps1` (PowerShell) and the `.1` man pages. Copy
+`add-audio-cli.bash` to `~/.local/share/bash-completion/completions/add-audio-cli`,
+`add-audio-cli.fish` into `~/.config/fish/completions/`, `_add_audio-cli` into a directory on
+zsh's `$fpath`, and read a page with `man -l out/add-audio-cli.1`.
 
 ## RFC-0012
 
-soundcraft-cli follows [RFC-0012](https://github.com/storytold/craft-contrib/pull/18): clap derive
+add-audio-cli follows [RFC-0012](https://github.com/storytold/craft-contrib/pull/18): clap derive
 types, thiserror errors, `run(args, out, err)` behind `main`, environment variables declared on
 their flags, generated completions and man pages, tests that pin help and every usage error, no
 output replacing an input without `--in-place`, and the ast-grep rules in `lint/ast-grep`. The shared automation flags are declared once in

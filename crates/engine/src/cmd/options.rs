@@ -2,9 +2,9 @@
 use super::{CommandSpec, always, bad, bool_or, position_param, str_param};
 
 use crate::{Engine, Result, cmd};
+use add_audio_model::{BitDepthSetting, EditState};
+use add_audio_time::FrameRate;
 use serde_json::{Value, json};
-use soundcraft_model::{BitDepthSetting, EditState};
-use soundcraft_time::FrameRate;
 
 macro_rules! toggle {
     ($id:literal, $label:literal, [$($m:literal),*], $sc:expr, $field:ident) => {

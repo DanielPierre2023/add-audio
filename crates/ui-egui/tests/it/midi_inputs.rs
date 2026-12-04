@@ -1,14 +1,14 @@
 //! Setup › Playback Engine lists the MIDI input devices with a switch each: the switches are
 //! labelled with the device's name, work from the keyboard, are kept in the app preferences, and
 //! the list follows devices that are plugged in or removed. The monitor shows what arrives.
+use add_audio_playback::midi::MidiInputs;
+use add_audio_ui_egui::{Services, SoundApp, UiState};
 use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers, vec2};
 use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
 };
-use soundcraft_playback::midi::MidiInputs;
-use soundcraft_ui_egui::{Services, SoundApp, UiState};
 
 fn names(list: &[&str]) -> Vec<String> {
     list.iter().map(|n| (*n).to_string()).collect()
@@ -16,18 +16,17 @@ fn names(list: &[&str]) -> Vec<String> {
 
 /// The app with the Playback Engine window open and two MIDI devices, none of them real.
 fn harness(disabled: &[&str]) -> Harness<'static, SoundApp> {
-    let mut app = SoundApp::new(soundcraft_engine::Engine::default(), None, Services::default());
+    let mut app = SoundApp::new(add_audio_engine::Engine::default(), None, Services::default());
     app.midi_inputs = Some(MidiInputs::with_port_names(names(disabled), names(&["Keys", "Drum Pad"])));
     app.ui.midi_inputs_off = names(disabled);
     app.ui.show_playback_engine = true;
-    let mut h =
-        Harness::builder().with_context_setup(soundcraft_ui_egui::framework::install_headless).with_size(vec2(1600.0, 1000.0)).build_ui_state(
-            |ui, app: &mut SoundApp| {
-                app.logic(&ui.ctx().clone());
-                app.ui(ui);
-            },
-            app,
-        );
+    let mut h = Harness::builder().with_context_setup(add_audio_ui_egui::framework::install_headless).with_size(vec2(1600.0, 1000.0)).build_ui_state(
+        |ui, app: &mut SoundApp| {
+            app.logic(&ui.ctx().clone());
+            app.ui(ui);
+        },
+        app,
+    );
     h.run_steps(3);
     h
 }

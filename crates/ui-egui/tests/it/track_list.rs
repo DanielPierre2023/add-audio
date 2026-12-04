@@ -1,9 +1,9 @@
 //! Dragging rows in the Tracks list reorders the tracks (#170); a click still selects.
 
+use add_audio_model::TrackId;
+use add_audio_ui_egui::{Services, SoundApp};
 use egui::{Event, PointerButton, Pos2, RawInput, Rect, Shape, epaint::ClippedShape, pos2, vec2};
 use serde_json::json;
-use soundcraft_model::TrackId;
-use soundcraft_ui_egui::{Services, SoundApp};
 
 struct Rig {
     ctx: egui::Context,
@@ -13,10 +13,10 @@ struct Rig {
 
 impl Rig {
     fn new() -> Rig {
-        let mut engine = soundcraft_engine::Engine::default();
+        let mut engine = add_audio_engine::Engine::default();
         engine.execute("track.new", &json!({"count": 6})).unwrap();
         let mut r = Rig { ctx: egui::Context::default(), app: SoundApp::new(engine, None, Services::default()), shapes: Vec::new() };
-        soundcraft_ui_egui::framework::install_headless(&r.ctx);
+        add_audio_ui_egui::framework::install_headless(&r.ctx);
         for _ in 0..4 {
             r.frame(vec![]);
         }

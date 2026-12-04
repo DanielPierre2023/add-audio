@@ -1,44 +1,47 @@
-# SoundCraft app icon (placeholder)
+# ADD Audio app icon
 
-**A nightingale singing**, as an engraving-style head-and-shoulders portrait in the Crafting Apps'
-owl-template framing: a full-bleed colour field, the bird
-in three-quarter view with its bill open and its eye on the viewer, its breast and wing running off
-the bottom and right edges, three song arcs leaving the bill.
+The ADD brand mark for ADD Audio, made by ADD Individual Solutions Ltd: the letters "ADD" in white
+over a gold bar, on a rounded navy tile, in the ADD brand colours (navy `#0504AA`, gold `#E8A731`
+fading to `#C48A18`), with the app's own label, **AUDIO**, in gold capitals under the bar so the
+ADD apps can be told apart in ADD Launcher. Every ADD app uses the same mark with its own label. It
+replaces SoundCraft's nightingale icon, which is not part of this fork.
 
-This is a **placeholder** until the owner draws SoundCraft's icon in ArtCraft like the other apps'
-icons. Replace `icon.svg` and run `packaging/icons.sh`; nothing else needs to change.
+The letters ("ADD" and the label) are outlines of glyphs from **Fraunces** ExtraBold (800),
+converted to paths so no font is embedded or needed at runtime. Fraunces is Copyright 2020 The
+Fraunces Project Authors (github.com/undercasetype/Fraunces) and licensed under the SIL Open Font
+License 1.1, which allows its glyphs to be used in artwork such as logos and icons. The icon itself
+is covered by the repository's MIT OR Apache-2.0 license; the ADD name and mark are ADD Individual
+Solutions Ltd's.
 
-## Palette
+## Label
 
-Exactly three colours:
-
-| Colour | Hex | Used for |
-|---|---|---|
-| Ink | `#0b0b0c` | Line work and contour |
-| Paper | `#efe9dc` | The bird and the song arcs |
-| SoundCraft teal (app colour) | `#14a9c4` | The full-bleed background field |
-
-## Geometry
-
-A 512 × 512 viewBox, clipped to a rounded square with `rx=112`. Windows and Linux use the full
-tile. The macOS icons (`soundcraft.icns`, `soundcraft-macos-512.png`) sit on Apple's grid: an
-824/1024 body with a transparent margin.
-
-## Provenance and licence
-
-Drawn from scratch as hand-placed SVG paths by the SoundCraft contributors; no source image was
-traced or copied. MIT OR Apache-2.0, like the code (see `ATTRIBUTION.md`).
+The label is drawn from Fraunces ExtraBold outlines (overlaps removed with fontTools), cap height
+46 units, letter spacing 0.14 em, baseline at y = 374, fill `#E8A731`, centred on the glyphs'
+advance widths. A label whose advance width is over 300 units is scaled down to 300; AUDIO fits
+unscaled. The mark ("ADD" and the bar) is moved up 44 units so the whole group stays centred on
+the tile. At 16–24 px a label is unreadable, so those sizes use the plain mark.
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `icon.svg` | The canonical vector |
-| `soundcraft-1024.png` | 1024 px render |
-| `soundcraft-macos-512.png` | Runtime window/Dock icon on macOS (Apple grid margin) |
-| `soundcraft.icns` | macOS bundle icon |
-| `soundcraft.ico` | Windows icon (16–256 px), embedded in `soundcraft.exe` and used by the MSI |
-| `hicolor/<size>x<size>/apps/ai.storyteller.soundcraft.png` | Linux/FreeBSD icon theme, 16–512 px, plus `scalable/` |
+- `add-audio.svg`: the master SVG with the AUDIO label (512 grid, corner radius 110), also the
+  hicolor scalable icon.
+- `add-audio-small.svg`: the plain ADD mark without a label, rendered for the 16–24 px sizes.
+- `add-audio-1024.png`: 1024 px full-bleed render.
+- `add-audio-macos-512.png`: the padded macOS render on Apple's icon grid (tile body 824 of
+  1024 px); the runtime Dock and window icon, embedded by `apps/add-audio`.
+- `add-audio.icns`: macOS bundle icon (`CFBundleIconFile`), padded frames.
+- `add-audio.ico`: Windows icon, 16–256 px, embedded in `add-audio.exe` by
+  `apps/add-audio/build.rs`.
+- `hicolor/<size>/apps/com.addindividualsolutions.add-audio.png` (16–512) and
+  `hicolor/scalable/…svg`: Linux icon theme; the 256 px one is also the runtime window icon on
+  Windows and Linux, the 128 px one the update prompt's icon.
+- `add-audio-nightly.png` (256 px), `add-audio-nightly-macos-512.png`,
+  `hicolor/256x256/apps/com.addindividualsolutions.add-audio-nightly.png`, `add-audio-nightly.ico`,
+  `add-audio-nightly.icns`: the Nightly channel's variants, the same artwork on a deeper navy
+  tile (`#02015C`).
 
-Regenerate everything with `packaging/icons.sh` (needs `resvg`, and `iconutil` on macOS for the
-`.icns`).
+## Regenerate
+
+Edit `add-audio.svg` or `add-audio-small.svg`, then run `packaging/icons.sh`. It needs `resvg`
+and `python3` (the `.ico` writer is `cargo xtask ico`); on macOS `iconutil` writes the `.icns`
+files, elsewhere a Python fallback does.

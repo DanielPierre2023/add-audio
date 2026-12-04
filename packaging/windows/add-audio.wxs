@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="ADD Audio" Manufacturer="ADD Individual Solutions Ltd" Version="$(var.Version)" UpgradeCode="648BAC16-6FB6-4493-AA09-1BB51B8A52C0" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="ADD Audio digital audio workstation" Manufacturer="ADD Individual Solutions Ltd" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of ADD Audio is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AddAudioIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AddAudioIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/DanielPierre2023/add-audio" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/DanielPierre2023/add-audio" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/DanielPierre2023/add-audio/issues" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="ADD">
+        <Directory Id="INSTALLFOLDER" Name="ADD Audio" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="ADD Audio" Level="1">
+      <ComponentGroupRef Id="AddAudioFiles" />
+    </Feature>
+  <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="NOT Installed" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AddAudioFiles" Directory="INSTALLFOLDER">
+      <Component Id="AddAudioNotice">
+        <File Id="AddAudioNoticeFile" Source="$(var.BinDir)\NOTICE" KeyPath="yes" />
+      </Component>
+      <Component Id="AddAudioApp" Guid="820F4AE7-B8D0-40A8-894A-632DBD03EF09">
+        <File Id="AddAudioExe" Source="$(var.BinDir)\add-audio.exe" KeyPath="yes">
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="ADD Audio" Description="ADD Audio digital audio workstation" WorkingDirectory="INSTALLFOLDER" Advertise="yes" Icon="AddAudioIcon.ico" IconIndex="0" />
+        </File>
+
+        <!-- .scraft: ADD Audio's own session format; ADD Audio is its default app. -->
+        <ProgId Id="AddAudio.Session" Description="ADD Audio Session" Icon="AddAudioExe" IconIndex="0">
+          <Extension Id="scraft" ContentType="application/x-soundcraft-session">
+            <Verb Id="open" Command="Open" TargetFile="AddAudioExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+        <!-- Audio and MIDI files: offered under "Open with" (imported into a session), never forced
+             as the default. -->
+        <ProgId Id="AddAudio.Audio" Description="Audio File" Icon="AddAudioExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\AddAudio.Audio\shell\open\command" Value="&quot;[#AddAudioExe]&quot; &quot;%1&quot;" Type="string" />
+        <ProgId Id="AddAudio.Midi" Description="MIDI File" Icon="AddAudioExe" IconIndex="0" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\AddAudio.Midi\shell\open\command" Value="&quot;[#AddAudioExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.wav\OpenWithProgids" Name="AddAudio.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.aif\OpenWithProgids" Name="AddAudio.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.aiff\OpenWithProgids" Name="AddAudio.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.flac\OpenWithProgids" Name="AddAudio.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mp3\OpenWithProgids" Name="AddAudio.Audio" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.mid\OpenWithProgids" Name="AddAudio.Midi" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.midi\OpenWithProgids" Name="AddAudio.Midi" Value="" Type="string" />
+
+        <!-- "Open with" app list and the Run dialog (Win+R "add-audio"). -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe" Name="FriendlyAppName" Value="ADD Audio" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\shell\open\command" Value="&quot;[#AddAudioExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".scraft" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".wav" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".aif" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".aiff" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".flac" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".mp3" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".mid" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\add-audio.exe\SupportedTypes" Name=".midi" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\add-audio.exe" Value="[#AddAudioExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\ADD Audio" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <Component Id="AddAudioCli" Guid="E9B6AD70-01B1-4210-AC21-F5D94B4DFBC6">
+        <File Id="AddAudioCliExe" Source="$(var.BinDir)\add-audio-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
