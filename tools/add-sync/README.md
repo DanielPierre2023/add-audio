@@ -45,8 +45,10 @@ Sessions, user files and the shared craft-libs crates depend on these:
   loading. Upstream will not load this fork's marker;
 - the synthetic test CLAP plugin ids `org.soundcraft.test.*` (`crates/clap-host/tests/fixture`),
   which are baked into test fixtures and state blobs;
-- craft-libs identifiers: the `craft_time::soundcraft` module, re-exported by `add-audio-time`;
-  `craft-audio`'s names;
+- craft-libs identifiers and emitted text where there is no hook: the `craft_time::soundcraft`
+  module, re-exported by `add-audio-time`; `craft-audio`'s names; `craft-scraft-format`'s
+  too-large-to-save error, which says "more than SoundCraft opens" (the engine test asserts the
+  library's wording);
 - other storytold repositories: storytold/egui and storytold/winit (`[patch.crates-io]`, URLs
   unchanged at upstream's revisions), craft-contrib, and links to numbered upstream issues and
   pull requests;
