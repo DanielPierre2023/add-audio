@@ -44,7 +44,7 @@ fn the_example_writes_the_files_the_packages_install() {
 
     let mut written: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
     written.sort();
-    let completions = ["add-audio-cli.bash", "_add_audio-cli", "add-audio-cli.fish", "add-audio-cli.elv", "_add_audio-cli.ps1"];
+    let completions = ["add-audio-cli.bash", "_add-audio-cli", "add-audio-cli.fish", "add-audio-cli.elv", "_add-audio-cli.ps1"];
     let subcommands = ["info", "convert", "run", "script", "commands", "describe", "app", "mcp", "parity", "plugins"];
     let mut expected: Vec<String> = completions.map(String::from).into();
     expected.push("add-audio-cli.1".into());

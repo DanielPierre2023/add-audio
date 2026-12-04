@@ -4,7 +4,9 @@ use std::process::{Command, Output};
 
 /// Nextest archives relocate binaries; plain Cargo keeps the compile-time path valid.
 fn add_audio_binary() -> std::ffi::OsString {
-    std::env::var_os("NEXTEST_BIN_EXE_add_audio").unwrap_or_else(|| env!("CARGO_BIN_EXE_add-audio").into())
+    std::env::var_os("NEXTEST_BIN_EXE_add_audio")
+        .or_else(|| std::env::var_os("NEXTEST_BIN_EXE_add-audio"))
+        .unwrap_or_else(|| env!("CARGO_BIN_EXE_add-audio").into())
 }
 
 fn add_audio(args: &[&str], control_port: &str) -> Output {

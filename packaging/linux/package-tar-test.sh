@@ -23,7 +23,7 @@ set -eu
 mkdir -p "$1"
 printf '.TH ADD AUDIO-CLI 1\n' >"$1/add-audio-cli.1"
 printf '# bash completion\n' >"$1/add-audio-cli.bash"
-printf '#compdef _add_audio-cli add-audio-cli\n' >"$1/_add_audio-cli"
+printf '#compdef _add-audio-cli add-audio-cli\n' >"$1/_add-audio-cli"
 printf '# fish completion\n' >"$1/add-audio-cli.fish"
 DOCS
 chmod 755 "$CARGO_TARGET_DIR/release/examples/man-and-completions"

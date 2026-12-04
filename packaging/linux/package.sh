@@ -121,7 +121,7 @@ else
   fi
   install -Dm644 -t "$STAGE/usr/share/man/man1" "$WORK"/cli-docs/*.1
   install -Dm644 "$WORK/cli-docs/add-audio-cli.bash" "$STAGE/usr/share/bash-completion/completions/add-audio-cli"
-  install -Dm644 "$WORK/cli-docs/_add_audio-cli" "$STAGE/usr/share/zsh/site-functions/_add_audio-cli"
+  install -Dm644 "$WORK/cli-docs/_add-audio-cli" "$STAGE/usr/share/zsh/site-functions/_add-audio-cli"
   install -Dm644 "$WORK/cli-docs/add-audio-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/add-audio-cli.fish"
 fi
 
@@ -230,14 +230,14 @@ WRAPPER
       done
     fi
     if [[ -f "$NFPM_STAGE/usr/share/bash-completion/completions/add-audio-cli" ]]; then
-      sed -e 's/_add_audio-cli/_add_audio-nightly-cli/g' -e 's/add-audio-cli/add-audio-nightly-cli/g' \
+      sed -e 's/_add-audio-cli/_add-audio-nightly-cli/g' -e 's/add-audio-cli/add-audio-nightly-cli/g' \
         "$NFPM_STAGE/usr/share/bash-completion/completions/add-audio-cli" >"$NFPM_STAGE/usr/share/bash-completion/completions/$NFPM_CLI"
       rm -f "$NFPM_STAGE/usr/share/bash-completion/completions/add-audio-cli"
     fi
-    if [[ -f "$NFPM_STAGE/usr/share/zsh/site-functions/_add_audio-cli" ]]; then
-      sed -e 's/_add_audio-cli/_add_audio-nightly-cli/g' -e 's/add-audio-cli/add-audio-nightly-cli/g' \
-        "$NFPM_STAGE/usr/share/zsh/site-functions/_add_audio-cli" >"$NFPM_STAGE/usr/share/zsh/site-functions/_$NFPM_CLI"
-      rm -f "$NFPM_STAGE/usr/share/zsh/site-functions/_add_audio-cli"
+    if [[ -f "$NFPM_STAGE/usr/share/zsh/site-functions/_add-audio-cli" ]]; then
+      sed -e 's/_add-audio-cli/_add-audio-nightly-cli/g' -e 's/add-audio-cli/add-audio-nightly-cli/g' \
+        "$NFPM_STAGE/usr/share/zsh/site-functions/_add-audio-cli" >"$NFPM_STAGE/usr/share/zsh/site-functions/_$NFPM_CLI"
+      rm -f "$NFPM_STAGE/usr/share/zsh/site-functions/_add-audio-cli"
     fi
     if [[ -f "$NFPM_STAGE/usr/share/fish/vendor_completions.d/add-audio-cli.fish" ]]; then
       sed -e 's/add-audio-cli/add-audio-nightly-cli/g' \

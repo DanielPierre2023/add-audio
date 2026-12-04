@@ -97,7 +97,7 @@ mkdir -p "$STAGE/man/man1" "$STAGE/share/bash-completion/completions" \
   "$STAGE/share/zsh/site-functions" "$STAGE/share/fish/vendor_completions.d"
 install -m 644 "$WORK"/cli-docs/*.1 "$STAGE/man/man1/"
 install -m 644 "$WORK/cli-docs/add-audio-cli.bash" "$STAGE/share/bash-completion/completions/add-audio-cli"
-install -m 644 "$WORK/cli-docs/_add_audio-cli" "$STAGE/share/zsh/site-functions/_add_audio-cli"
+install -m 644 "$WORK/cli-docs/_add-audio-cli" "$STAGE/share/zsh/site-functions/_add-audio-cli"
 install -m 644 "$WORK/cli-docs/add-audio-cli.fish" "$STAGE/share/fish/vendor_completions.d/add-audio-cli.fish"
 
 # ---- .tar.gz -------------------------------------------------------------------------------------

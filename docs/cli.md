@@ -125,10 +125,10 @@ Without a package, generate them from a source checkout:
 cargo run -p add-audio-cli --example man-and-completions -- out/
 ```
 
-`out/` then holds `add-audio-cli.bash`, `_add_audio-cli` (zsh), `add-audio-cli.fish`,
-`add-audio-cli.elv` (elvish), `_add_audio-cli.ps1` (PowerShell) and the `.1` man pages. Copy
+`out/` then holds `add-audio-cli.bash`, `_add-audio-cli` (zsh), `add-audio-cli.fish`,
+`add-audio-cli.elv` (elvish), `_add-audio-cli.ps1` (PowerShell) and the `.1` man pages. Copy
 `add-audio-cli.bash` to `~/.local/share/bash-completion/completions/add-audio-cli`,
-`add-audio-cli.fish` into `~/.config/fish/completions/`, `_add_audio-cli` into a directory on
+`add-audio-cli.fish` into `~/.config/fish/completions/`, `_add-audio-cli` into a directory on
 zsh's `$fpath`, and read a page with `man -l out/add-audio-cli.1`.
 
 ## RFC-0012

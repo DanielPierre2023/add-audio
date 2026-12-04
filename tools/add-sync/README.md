@@ -10,7 +10,7 @@ and merges them, then moves it forward.
 |---|---|
 | SoundCraft (display name) | ADD Audio |
 | `soundcraft` (binaries, packages, folders, kebab ids, MCP server name) | `add-audio` |
-| `soundcraft_` / `_soundcraft` (Rust crate names, snake ids, log targets — log-filter directives use `add_audio*`) | `add_audio_` / `_add_audio` |
+| `soundcraft_` / `_soundcraft` (Rust crate names, snake ids, log targets — log-filter directives use `add_audio*`) | `add_audio_` / `_add_audio` (but the zsh completion file, named after the binary, is `_add-audio-cli`) |
 | `SoundCraft<Name>`, `Soundcraft<Name>`, `…::SoundCraft` (identifiers, WiX ids such as `SoundcraftExe`) | `AddAudio<Name>`, `…::AddAudio` |
 | `soundcraft<Name>` (camelCase) | `addAudio<Name>` |
 | `SOUNDCRAFT_` (environment variables) | `ADD_AUDIO_` |
